@@ -7,27 +7,24 @@ using PingMyNetwork.Models;
 namespace PingMyNetwork.Implementation
 {
     /// <summary>
-    /// The devices on the current network: scanning for them, recognising them from earlier scans,
-    /// learning more about each one, and remembering what the user said about them.
+    /// Scans, identifies and remembers the devices on the current network.
     /// </summary>
     /// <remarks>
-    /// A scan runs in two passes. The sweep reports each device as it answers, so the list fills in
-    /// as it goes. Then each device seen for the first time gets one details lookup (names, MAC,
-    /// model, open ports, about 3 s each); devices already looked up are not probed again on every
-    /// scan.
-    ///
-    /// Everything here runs off the UI thread and raises <see cref="Changed"/> from wherever it is.
-    /// Screens copy what they need with <see cref="GetDevices"/> and coalesce updates themselves.
+    /// Runs off the UI thread and raises <see cref="Changed"/> from any thread.
     /// </remarks>
     public sealed class DeviceManager
     {
         #region Variables
 
         /// <summary>
-        /// Details lookups run at once. Each opens a handful of connections to the device, so a few
-        /// at a time keeps the network and slow IoT devices from being flooded.
+        /// Maximum concurrent details lookups.
         /// </summary>
         private const int DETAILS_CONCURRENCY = 3;
+
+        /// <summary>
+        /// Sweeps per scan. See <see cref="ScanCoreAsync"/>.
+        /// </summary>
+        private const int SWEEP_PASSES = 2;
 
         private readonly IWifiNetworkService _Wifi;
         private readonly NetworkMonitor _Monitor;
@@ -41,14 +38,12 @@ namespace PingMyNetwork.Implementation
         private static readonly TimeSpan MDNS_LISTEN = TimeSpan.FromSeconds(3);
 
         /// <summary>
-        /// How long an unknown device must be gone before its return is announced again. Phones
-        /// asleep skip the odd ping, so a single missed scan is not enough.
+        /// How long an unknown device must be gone before its return is announced.
         /// </summary>
         private static readonly TimeSpan AWAY_TIME = TimeSpan.FromHours(1);
 
         /// <summary>
-        /// Services that phones, computers, TVs, speakers and printers commonly advertise. Their
-        /// instance names ("Anna's iPhone", "Living Room TV") are the friendliest names a device gives.
+        /// Common mDNS service types used to read device names.
         /// </summary>
         private static readonly string[] MDNS_TYPES =
         [
@@ -81,9 +76,9 @@ namespace PingMyNetwork.Implementation
         /// <summary>
         /// Creates the manager.
         /// </summary>
-        /// <param name="wifi">The Wi-Fi manager, for discovery and probing.</param>
-        /// <param name="monitor">The connection monitor, for which network this is.</param>
-        /// <param name="store">Where devices are remembered.</param>
+        /// <param name="wifi">The Wi-Fi manager.</param>
+        /// <param name="monitor">The connection monitor.</param>
+        /// <param name="store">The device store.</param>
         public DeviceManager(IWifiNetworkService wifi, NetworkMonitor monitor, DeviceStore store)
         {
             _Wifi = wifi;
@@ -99,19 +94,17 @@ namespace PingMyNetwork.Implementation
         #region Events
 
         /// <summary>
-        /// Raised, on any thread, when a device or the scan state changes.
+        /// Raised on any thread when a device or the scan state changes.
         /// </summary>
         public event EventHandler? Changed;
 
         /// <summary>
-        /// Raised, on any thread, after the phone moved to another network and the list now shows
-        /// that network's devices.
+        /// Raised on any thread after switching to another network.
         /// </summary>
         public event EventHandler? NetworkSwitched;
 
         /// <summary>
-        /// Raised, on any thread, for each device that joined a network scanned before, or came
-        /// back to it after a while away (IsBack), and that the user has not marked as known.
+        /// Raised on any thread for each unknown device that is new or back.
         /// </summary>
         public event EventHandler<NetworkDevice>? NewDeviceFound;
 
@@ -158,8 +151,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Whether the user says the current network is theirs: true for "my network", false for
-        /// a guest network, null when not asked yet or nothing has been scanned.
+        /// Whether the current network is marked as own; null when not answered.
         /// </summary>
         public bool? IsMine
         {
@@ -173,9 +165,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// The remembered networks with this Wi-Fi name and router address, when the phone is on an
-        /// access point none of them has been seen on. The user picks one, or says it is a
-        /// different place (<see cref="ChooseNetworkAsync"/>). Empty otherwise.
+        /// Remembered networks matching the name and router when the access point is new.
         /// </summary>
         public IReadOnlyList<NetworkRecord> Candidates
         {
@@ -223,16 +213,14 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Shows the current network's remembered devices without scanning, so the list is not
-        /// empty while the first scan of a session starts.
+        /// Loads the current network's remembered devices without scanning.
         /// </summary>
         /// <returns>A task that completes once loaded.</returns>
         public async Task LoadCurrentNetworkAsync()
         {
             await EnsureLoadedAsync();
 
-            // Makers are re-derived from the stored MACs, so a newer registry in a library update
-            // reaches remembered devices too. Off the UI thread: the first lookup reads the registry.
+            // The first vendor lookup loads the registry, so keep it off the UI thread.
             await Task.Run(RefreshVendors);
 
             SwitchTo(_Monitor.Current);
@@ -240,7 +228,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Scans the current network. Does nothing when a scan is already running.
+        /// Scans the current network unless a scan is already running.
         /// </summary>
         /// <returns>A task that completes when the scan and the details lookups are done.</returns>
         public Task ScanAsync()
@@ -254,7 +242,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Runs one scan: the sweep, then mDNS names, then details for devices seen for the first time.
+        /// Runs the sweep, mDNS naming and details lookups.
         /// </summary>
         /// <returns>A task that completes when the scan and the details lookups are done.</returns>
         private async Task ScanCoreAsync()
@@ -272,8 +260,6 @@ namespace PingMyNetwork.Implementation
 
             NetworkRecord? record = BeginScan(key, network);
 
-            // A remembered name on a new access point: work out which network this is from the
-            // devices on it, and only ask the user when that does not settle it.
             if ((record is null) && (await GuessNetworkAsync(network) is string choice))
             {
                 Choose(choice.Length > 0 ? choice : null, network);
@@ -283,7 +269,7 @@ namespace PingMyNetwork.Implementation
 
             if (record is null)
             {
-                // Which network this is waits for the user; scanning now could mix two together.
+                // Wait for the network choice so two networks are not mixed.
                 Changed?.Invoke(this, EventArgs.Empty);
                 return;
             }
@@ -297,17 +283,17 @@ namespace PingMyNetwork.Implementation
 
             try
             {
-                WifiManagerResponse<List<LanDevice>> result = await _Wifi.DiscoverDevicesAsync(
-                    new SweepProgress(device => Merge(device, network, record)),
-                    cancel.Token);
-
-                if (result.ErrorCode != WifiErrorCodes.Success)
+                // Many devices only answer the second sweep, after ARP resolves and they wake.
+                for (var pass = 0; (pass < SWEEP_PASSES) && !cancel.IsCancellationRequested; pass++)
                 {
-                    LastError = result.ErrorCode;
+                    WifiManagerResponse<List<LanDevice>> result = await _Wifi.DiscoverDevicesAsync(
+                        new SweepProgress(device => Merge(device, network, record)),
+                        cancel.Token);
+
+                    LastError = result.ErrorCode == WifiErrorCodes.Success ? null : result.ErrorCode;
                 }
 
-                // This device does not always answer its own ping, and many routers ignore ping
-                // during a sweep, but while connected both are certainly on the network.
+                // This device and the router may not answer ping but are always present.
                 foreach (string? address in new[] { network.IpAddress, network.Gateway })
                 {
                     bool isFound;
@@ -339,8 +325,7 @@ namespace PingMyNetwork.Implementation
             await SaveAsync();
             await IdentifyNewDevicesAsync(cancel.Token);
 
-            // Android hides MACs, so a device back on a new address is often only recognised by
-            // the name mDNS or the lookup gave it; fold those in before anything is announced.
+            // Android hides MACs, so fold duplicates by name before announcing.
             lock (_Gate)
             {
                 foreach (NetworkDevice device in record.Devices.Where(device => device.IsNew).ToList())
@@ -355,7 +340,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Stops a running scan. Devices found so far stay in the list.
+        /// Stops a running scan.
         /// </summary>
         public void CancelScan()
         {
@@ -363,7 +348,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Looks one device up in full (names, MAC, model, ports, web page, ping) and remembers it.
+        /// Looks up one device's details and saves them.
         /// </summary>
         /// <param name="id">The device's id.</param>
         /// <param name="token">Cancels the lookup.</param>
@@ -393,13 +378,12 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Reads the certificate a device's HTTPS port serves, without trusting it: only its
-        /// fingerprint and the organisation it names are kept.
+        /// Reads a device's HTTPS certificate thumbprint and organisation.
         /// </summary>
         /// <param name="address">The device's IP address.</param>
-        /// <param name="openPorts">Ports the lookup found open; 443, then 8443, is tried.</param>
+        /// <param name="openPorts">Open ports; 443 then 8443 is tried.</param>
         /// <param name="token">Cancels the read.</param>
-        /// <returns>The SHA-256 thumbprint and the subject's O=, each null when unavailable.</returns>
+        /// <returns>The SHA-256 thumbprint and subject organisation, or nulls.</returns>
         private static async Task<(string? Thumbprint, string? Maker)> ReadCertificateAsync(string address, IEnumerable<int> openPorts, CancellationToken token)
         {
             int port = openPorts.Contains(443) ? 443 : openPorts.Contains(8443) ? 8443 : 0;
@@ -417,7 +401,7 @@ namespace PingMyNetwork.Implementation
                 using System.Net.Sockets.TcpClient client = new();
                 await client.ConnectAsync(address, port, timeout.Token);
 
-                // Self-signed by design on a LAN device; nothing is sent, so nothing is trusted.
+                // LAN certificates are self-signed; nothing is sent over this connection.
                 using System.Net.Security.SslStream tls = new(client.GetStream());
                 await tls.AuthenticateAsClientAsync(
                     new System.Net.Security.SslClientAuthenticationOptions
@@ -441,7 +425,6 @@ namespace PingMyNetwork.Implementation
             }
             catch (Exception exception) when (exception is not OperationCanceledException || !token.IsCancellationRequested)
             {
-                // Old TLS, a reset or a timeout: the device simply has no certificate to go by.
                 return (null, null);
             }
         }
@@ -460,7 +443,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Records whether the user recognises a device.
+        /// Marks a device as known or unknown.
         /// </summary>
         /// <param name="id">The device's id.</param>
         /// <param name="isKnown">True to mark it known.</param>
@@ -489,12 +472,10 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Marks the current network as the user's own or as a guest network. Only the user's own
-        /// networks are backed up and send new-device alerts.
+        /// Marks the current network as own or guest.
         /// </summary>
         /// <remarks>
-        /// The first time a network is called "mine", everything already on it counts as known, so
-        /// turning alerts on does not announce the whole household.
+        /// The first time a network is marked as own, all its devices become known.
         /// </remarks>
         /// <param name="isMine">True for "my network", false for a guest network.</param>
         /// <returns>A task that completes once saved.</returns>
@@ -523,11 +504,9 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Answers which network the phone is on, when a remembered Wi-Fi name shows up on an
-        /// access point none of its networks has been seen on.
+        /// Sets which remembered network a new access point belongs to.
         /// </summary>
-        /// <param name="id">The remembered network it is, or null for a different place with the
-        /// same name, which starts a network of its own.</param>
+        /// <param name="id">The remembered network, or null for a new one.</param>
         /// <returns>A task that completes once saved.</returns>
         public async Task ChooseNetworkAsync(string? id)
         {
@@ -545,8 +524,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Files the current access point under a remembered network, or starts a new network for a
-        /// different place with the same name.
+        /// Files the access point under a remembered network or a new one.
         /// </summary>
         /// <param name="id">The remembered network, or null for a different place.</param>
         /// <param name="network">The connection.</param>
@@ -575,18 +553,13 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Sweeps the network without saving anything and compares what answers with each
-        /// remembered network of the same name, by identifiers that name a device (MAC, mDNS,
-        /// NetBIOS, host name), never by address.
+        /// Guesses the network by matching swept device identities against remembered networks.
         /// </summary>
         /// <remarks>
-        /// ponytail: the guess sweeps once and the scan that follows sweeps again, about 10 s more
-        /// on the rare visit to a new access point. Fold the guess's answers into the scan if that
-        /// ever matters.
+        /// Note: the scan that follows sweeps again.
         /// </remarks>
         /// <param name="network">The connection.</param>
-        /// <returns>The id of the network it is, an empty string for a different place, or null
-        /// when the devices do not settle it and the user is asked.</returns>
+        /// <returns>The network id, an empty string for a new network, or null when unsure.</returns>
         private async Task<string?> GuessNetworkAsync(NetworkSnapshot network)
         {
             List<NetworkRecord> candidates;
@@ -633,13 +606,11 @@ namespace PingMyNetwork.Implementation
                     .OrderByDescending(pair => pair.Item2)
                     .ToList();
 
-                // At least two devices in common with one network, and none with any other.
                 if ((overlap[0].Shared >= 2) && ((overlap.Count == 1) || (overlap[1].Shared == 0)))
                 {
                     return overlap[0].Record.Id;
                 }
 
-                // Two or more devices that name themselves, and none seen on any network of this name.
                 if ((named.Count >= 2) && (overlap[0].Shared == 0))
                 {
                     return string.Empty;
@@ -650,7 +621,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Gives a device the user's own name, or clears it with an empty name.
+        /// Renames a device, or clears the name when empty.
         /// </summary>
         /// <param name="id">The device's id.</param>
         /// <param name="name">The new name.</param>
@@ -661,7 +632,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Sets what kind of device it is, overriding the guess for good.
+        /// Sets the device type.
         /// </summary>
         /// <param name="id">The device's id.</param>
         /// <param name="type">The kind of device.</param>
@@ -676,7 +647,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Forgets a device. If it is still on the network, the next scan finds it as new.
+        /// Forgets a device.
         /// </summary>
         /// <param name="id">The device's id.</param>
         /// <returns>A task that completes once saved.</returns>
@@ -692,8 +663,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Identifies a network across visits: its name plus its router's address. The router's
-        /// MAC would be stronger, but Windows does not report the access point's.
+        /// The network key: name plus router address.
         /// </summary>
         /// <param name="network">The connection.</param>
         /// <returns>The key, or null when not connected to a network with a router.</returns>
@@ -708,8 +678,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Moves the list to the new network when the phone changes networks, so one network's
-        /// devices are never shown, or shown as online, while on another.
+        /// Switches the list when the connection moves to another network.
         /// </summary>
         /// <param name="sender">The monitor.</param>
         /// <param name="snapshot">The new connection.</param>
@@ -717,14 +686,12 @@ namespace PingMyNetwork.Implementation
         {
             lock (_Gate)
             {
-                // Not loaded yet: the first screen to appear loads the right network.
                 if ((_Networks is null) || (Resolve(snapshot).Identity == _NetworkKey))
                 {
                     return;
                 }
             }
 
-            // A sweep of the old network would only find nothing, slowly.
             _ScanCancel?.Cancel();
 
             try
@@ -733,12 +700,10 @@ namespace PingMyNetwork.Implementation
             }
             catch (OperationCanceledException)
             {
-                // Expected; the old scan stopped.
             }
             catch (Exception exception)
             {
-                // A scan that failed is over all the same; an async void handler that rethrows
-                // here would take the app down, now and on every later network change.
+                // Async void: rethrowing would crash the app.
                 System.Diagnostics.Debug.WriteLine($"Scan failed before a network switch: {exception}");
             }
 
@@ -750,17 +715,14 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Takes the user's networks that iCloud delivered after the app started. Each replaces any
-        /// copy of the same network this device made meanwhile, which is a first scan the user has
-        /// not answered yet; the restored one carries their names and Known devices.
+        /// Replaces local copies with networks restored late from iCloud.
         /// </summary>
         /// <param name="sender">The store.</param>
-        /// <param name="restored">The user's networks from iCloud.</param>
+        /// <param name="restored">The restored networks.</param>
         private void OnCloudRestored(object? sender, List<NetworkRecord> restored)
         {
             lock (_Gate)
             {
-                // Not loaded yet: loading reads the file the store has just written.
                 if (_Networks is null)
                 {
                     return;
@@ -771,7 +733,6 @@ namespace PingMyNetwork.Implementation
                 _Networks.RemoveAll(record => (record.IsMine != true) && keys.Contains(record.Key));
                 _Networks.AddRange(restored);
 
-                // Show the restored network if the phone is on it.
                 _NetworkKey = null;
             }
 
@@ -782,7 +743,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Shows the remembered devices of the network the phone is on.
+        /// Shows the remembered devices of the current network.
         /// </summary>
         /// <param name="network">The connection.</param>
         /// <returns>True when that is a different network from the one shown before.</returns>
@@ -804,7 +765,6 @@ namespace PingMyNetwork.Implementation
 
                 foreach (NetworkDevice device in _Network?.Devices ?? [])
                 {
-                    // What a scan learned earlier this session belongs to that visit, not this one.
                     if (isSwitch)
                     {
                         device.IsOnline = false;
@@ -813,8 +773,7 @@ namespace PingMyNetwork.Implementation
                         device.RoundTripMs = null;
                     }
 
-                    // Roles are not saved, since addresses change; mark them from today's connection
-                    // so the router and this device are tagged before the scan confirms them.
+                    // Roles are not saved since addresses change.
                     device.IsThisDevice = device.IpAddress == network.IpAddress;
                     device.IsGateway = device.IpAddress == network.Gateway;
                 }
@@ -824,9 +783,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Asks the network which devices advertise common services over mDNS, and uses the names
-        /// they give themselves. Phones and computers rarely answer NetBIOS or reverse DNS, but
-        /// Apple devices, TVs, speakers and printers do advertise this way.
+        /// Names devices from their mDNS service advertisements.
         /// </summary>
         /// <param name="record">The network being scanned.</param>
         /// <param name="token">Cancels the lookups.</param>
@@ -861,7 +818,7 @@ namespace PingMyNetwork.Implementation
                         continue;
                     }
 
-                    // Cast devices put their real name in "fn"; the instance name is a serial number.
+                    // Cast devices put their name in "fn"; the instance name is a serial.
                     device.MdnsName ??= service.Properties.GetValueOrDefault("fn")
                         ?? DeviceDescriber.CleanServiceName(service.Name);
                     device.HostName ??= service.HostName?.TrimEnd('.');
@@ -879,14 +836,13 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Tells listeners about each device that is new or back on this network and not known yet.
+        /// Raises NewDeviceFound for unknown devices that are new or back.
         /// </summary>
         /// <param name="record">The network just scanned.</param>
         private void AnnounceNewDevices(NetworkRecord record)
         {
             List<NetworkDevice> fresh;
 
-            // A guest network's devices are none of the user's business.
             if (record.IsMine != true)
             {
                 return;
@@ -907,8 +863,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Looks up the maker of every remembered device that has a MAC, and drops error-page
-        /// titles saved before they were recognised.
+        /// Refreshes vendors from stored MACs and drops error-page titles.
         /// </summary>
         private void RefreshVendors()
         {
@@ -916,7 +871,6 @@ namespace PingMyNetwork.Implementation
             {
                 foreach (NetworkDevice device in _Networks!.SelectMany(network => network.Devices))
                 {
-                    // Error pages saved as titles before they were recognised as such.
                     device.HttpTitle = DeviceDescriber.UsefulTitle(device.HttpTitle);
 
                     if (device.MacAddress is not null)
@@ -933,11 +887,11 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Picks or creates the record for this network and marks every device as not yet seen.
+        /// Picks or creates the network record and marks devices as not yet seen.
         /// </summary>
         /// <param name="key">The network's key.</param>
         /// <param name="network">The connection.</param>
-        /// <returns>The record being scanned, or null while the user is asked which network this is.</returns>
+        /// <returns>The record being scanned, or null while the network choice is pending.</returns>
         private NetworkRecord? BeginScan(string key, NetworkSnapshot network)
         {
             lock (_Gate)
@@ -965,8 +919,6 @@ namespace PingMyNetwork.Implementation
 
                 foreach (NetworkDevice device in record.Devices)
                 {
-                    // This device and the router are on the network while it is connected; they
-                    // should not flash "offline" while the sweep reaches them.
                     device.IsOnline = (device.IpAddress == network.IpAddress) || (device.IpAddress == network.Gateway);
                     device.IsNew = false;
                     device.IsBack = false;
@@ -980,17 +932,13 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Works out which remembered network the phone is on. Two places can share a Wi-Fi name
-        /// and a router address (192.168.1.1 is everywhere), so each network also remembers the
-        /// access points (BSSIDs) it has been seen on.
+        /// Finds the remembered network for the connection, using BSSIDs to tell same-named networks apart.
         /// </summary>
         /// <remarks>
-        /// Windows does not report the access point, so there the name and router address decide,
-        /// as before. Caller holds the lock.
+        /// Caller holds the lock. Windows reports no BSSID, so name and router decide there.
         /// </remarks>
         /// <param name="network">The connection.</param>
-        /// <returns>What to show: its identity, the record (null for a network not seen before),
-        /// and the networks to ask about when the access point is new to all of them.</returns>
+        /// <returns>The identity, the record or null, and candidate networks to ask about.</returns>
         private (string? Identity, NetworkRecord? Record, List<NetworkRecord> Candidates) Resolve(NetworkSnapshot network)
         {
             if (NetworkKey(network) is not string key)
@@ -1011,7 +959,6 @@ namespace PingMyNetwork.Implementation
                 return (candidates[0].Id, candidates[0], []);
             }
 
-            // An access point it has been on, or another radio of the same router (the other band).
             NetworkRecord? known = candidates.FirstOrDefault(record => record.AccessPoints.Contains(bssid, StringComparer.OrdinalIgnoreCase))
                 ?? candidates.FirstOrDefault(record => record.AccessPoints.Any(point => DeviceIdentity.IsSameRouter(point, bssid)));
 
@@ -1020,7 +967,7 @@ namespace PingMyNetwork.Implementation
                 return (known.Id, known, []);
             }
 
-            // Remembered before access points were: it takes this one as its first.
+            // Records saved before access points were tracked.
             if ((candidates.Count == 1) && (candidates[0].AccessPoints.Count == 0))
             {
                 return (candidates[0].Id, candidates[0], []);
@@ -1033,7 +980,7 @@ namespace PingMyNetwork.Implementation
         /// Remembers an access point as part of a network. Caller holds the lock.
         /// </summary>
         /// <param name="record">The network.</param>
-        /// <param name="bssid">The access point, or null when the platform does not say.</param>
+        /// <param name="bssid">The access point, or null.</param>
         private static void Remember(NetworkRecord record, string? bssid)
         {
             if ((bssid is not null) && !record.AccessPoints.Contains(bssid, StringComparer.OrdinalIgnoreCase))
@@ -1043,15 +990,14 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Adds a device that answered, or updates the remembered device it turns out to be.
+        /// Adds or updates a device from a sweep answer.
         /// </summary>
         /// <param name="answer">What the sweep reported.</param>
-        /// <param name="network">The connection, for spotting this device and the router.</param>
-        /// <param name="record">The network being scanned. Answers arriving after a switch to
-        /// another network still land here, never in the new network's list.</param>
+        /// <param name="network">The connection.</param>
+        /// <param name="record">The network being scanned.</param>
         private void Merge(LanDevice answer, NetworkSnapshot network, NetworkRecord record)
         {
-            NetworkDevice sighting = new() { IpAddress = answer.IpAddress, HostName = answer.HostName };
+            NetworkDevice sighting = new() { IpAddress = answer.IpAddress, HostName = answer.HostName, MacAddress = CachedMac(answer.IpAddress) };
             DateTimeOffset now = DateTimeOffset.Now;
 
             lock (_Gate)
@@ -1064,19 +1010,24 @@ namespace PingMyNetwork.Implementation
                     {
                         FirstSeen = now,
 
-                        // The first scan of a network is the baseline: nothing on it is "new".
+                        // Nothing is new on the first scan.
                         IsNew = record.ScanCount > 0,
                     };
                     record.Devices.Add(device);
                 }
                 else
                 {
-                    // A scan ran without it (its own sighting lands a little before that scan's
-                    // end, hence the slack), so this is a return, not a gap in scanning while the
-                    // phone dozed. Or'd in: the router and this device can be merged twice a scan.
+                    // Or'd in because the router and this device can merge twice per scan.
                     device.IsBack |= !device.IsKnown
                         && (record.LastScan - device.LastSeen > TimeSpan.FromMinutes(5))
                         && (now - device.LastSeen >= AWAY_TIME);
+                }
+
+                if ((sighting.MacAddress is not null) && !string.Equals(sighting.MacAddress, device.MacAddress, StringComparison.OrdinalIgnoreCase))
+                {
+                    device.MacAddress = sighting.MacAddress;
+                    device.IsRandomizedMac = DeviceIdentity.IsPrivateMac(sighting.MacAddress);
+                    device.Vendor = MacVendor.Lookup(sighting.MacAddress) ?? device.Vendor;
                 }
 
                 device.IpAddress = answer.IpAddress;
@@ -1090,14 +1041,12 @@ namespace PingMyNetwork.Implementation
                 if (device.IsThisDevice)
                 {
     #if DEBUG
-                // Store screenshots: never the real device's name.
                 device.FriendlyName ??= DemoWifiService.IsOn ? DemoWifiService.ThisDeviceName : DeviceInfo.Current.Name;
 #else
                 device.FriendlyName ??= DeviceInfo.Current.Name;
 #endif
                 }
 
-                // Your own router and this device are known by definition; asking would be noise.
                 if (device.IsGateway || device.IsThisDevice)
                 {
                     device.IsKnown = true;
@@ -1113,7 +1062,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Looks up, a few at a time, every online device that has never been looked up.
+        /// Looks up details for online devices not looked up yet.
         /// </summary>
         /// <param name="token">Cancels the lookups.</param>
         /// <returns>A task that completes when all lookups are done.</returns>
@@ -1124,9 +1073,7 @@ namespace PingMyNetwork.Implementation
             lock (_Gate)
             {
                 pending = _Network?.Devices
-                    // Also HTTPS devices with no certificate yet: those looked up before it was read.
-                    // ponytail: a device whose TLS always fails is re-looked-up every scan; remember the
-                    // failure if that ever costs noticeable scan time.
+                    // Note: a device whose TLS always fails is looked up again every scan.
                     .Where(device => device.IsOnline
                         && ((device.DetailsFetchedAt is null)
                             || ((device.CertThumbprint is null) && (device.OpenPorts.Contains(443) || device.OpenPorts.Contains(8443)))))
@@ -1162,7 +1109,6 @@ namespace PingMyNetwork.Implementation
             }
             catch (OperationCanceledException)
             {
-                // Cancelled with the scan; what was learned so far is kept.
             }
             finally
             {
@@ -1172,8 +1118,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Copies what a details lookup learned onto a device, and folds it into an older record of
-        /// the same device when its MAC shows they are one and the same.
+        /// Applies lookup details to a device and folds duplicates.
         /// </summary>
         /// <param name="id">The device's id.</param>
         /// <param name="details">The lookup result.</param>
@@ -1197,8 +1142,7 @@ namespace PingMyNetwork.Implementation
                 device.Vendor = details.Vendor ?? device.Vendor;
                 device.CertThumbprint = thumbprint ?? device.CertThumbprint;
 
-                // No MAC (Android): the certificate's maker stands in, but only one we recognise;
-                // many certificates carry a placeholder such as "Internet Widgits Pty Ltd".
+                // Certificates often carry placeholder organisations, so only known makers are used.
                 if ((device.Vendor is null) && (DeviceDescriber.TypeOfVendor(maker) != DeviceKind.Unknown))
                 {
                     device.Vendor = maker;
@@ -1228,9 +1172,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// When a MAC or name shows an older record is the same device (it came back on a new DHCP
-        /// address), keeps the older record with today's details and drops the new one, so the
-        /// user's name and Known status carry over. Caller holds the lock.
+        /// Merges a device into an older record with the same MAC or name. Caller holds the lock.
         /// </summary>
         /// <param name="device">The device that was just looked up.</param>
         /// <param name="network">The network it is on.</param>
@@ -1249,10 +1191,22 @@ namespace PingMyNetwork.Implementation
                 return;
             }
 
-            // Back on a new address after a while away counts as coming back.
+            older.CustomName = device.CustomName ?? older.CustomName;
+            older.IsKnown |= device.IsKnown;
+
+            if (device.IsTypeSetByUser)
+            {
+                older.Type = device.Type;
+                older.IsTypeSetByUser = true;
+            }
+
+            // Keep the newer id so an open details page stays on it.
+            older.Id = device.Id;
+
             older.IsBack |= !older.IsKnown && (device.LastSeen - older.LastSeen >= AWAY_TIME);
             older.IpAddress = device.IpAddress;
             older.HostName = device.HostName ?? older.HostName;
+            older.MacAddress = device.MacAddress ?? older.MacAddress;
             older.NetBiosName = device.NetBiosName ?? older.NetBiosName;
             older.FriendlyName = device.FriendlyName ?? older.FriendlyName;
             older.MdnsName = device.MdnsName ?? older.MdnsName;
@@ -1274,6 +1228,35 @@ namespace PingMyNetwork.Implementation
 
             network.Devices.Remove(device);
         }
+
+        /// <summary>
+        /// The MAC for an address from the system ARP cache.
+        /// </summary>
+        /// <param name="address">The IPv4 address.</param>
+        /// <returns>The MAC, or null.</returns>
+        private static string? CachedMac(string address)
+        {
+#if WINDOWS
+            if (!System.Net.IPAddress.TryParse(address, out System.Net.IPAddress? ip) || (ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork))
+            {
+                return null;
+            }
+
+            byte[] mac = new byte[6];
+            uint length = 6;
+
+            return (SendARP(BitConverter.ToUInt32(ip.GetAddressBytes(), 0), 0, mac, ref length) == 0) && (length == 6) && mac.Any(part => part != 0)
+                ? string.Join(":", mac.Select(part => part.ToString("X2")))
+                : null;
+#else
+            return null;
+#endif
+        }
+
+#if WINDOWS
+        [System.Runtime.InteropServices.DllImport("iphlpapi.dll", ExactSpelling = true)]
+        private static extern int SendARP(uint destination, uint source, byte[] macAddress, ref uint length);
+#endif
 
         /// <summary>
         /// Applies one user edit and saves.
@@ -1321,9 +1304,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Saves a consistent copy of every network, taken under the lock and written outside it.
-        /// The user's own networks and the rest go to separate files, so only their own are backed
-        /// up.
+        /// Saves a snapshot of every network, taken under the lock.
         /// </summary>
         /// <returns>A task that completes once written.</returns>
         private Task SaveAsync()
@@ -1354,8 +1335,7 @@ namespace PingMyNetwork.Implementation
         #region Classes
 
         /// <summary>
-        /// Hands each answer straight to the manager on the sweep's own thread. Progress&lt;T&gt;
-        /// would post every answer to the UI thread first, which is the work this avoids.
+        /// Reports sweep answers on the sweep's thread instead of the UI thread.
         /// </summary>
         /// <param name="report">What to do with each answer.</param>
         private sealed class SweepProgress(Action<LanDevice> report) : IProgress<LanDevice>
