@@ -73,7 +73,7 @@ namespace PingMyNetwork.Views
             LayoutWidth width = LayoutWidthUtility.From(windowWidth);
             Thickness padding = LayoutWidthUtility.PagePadding(windowWidth);
 
-            PageGrid.Padding = width == LayoutWidth.Compact
+            PageGrid.Padding = LayoutWidthUtility.HasTabBar(windowWidth)
                 ? new Thickness(padding.Left, padding.Top, padding.Right, TAB_BAR_CLEARANCE)
                 : padding;
 

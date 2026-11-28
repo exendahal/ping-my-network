@@ -49,13 +49,23 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
+        /// Whether the bottom tab bar shows at a width; desktop keeps the rail at every width.
+        /// </summary>
+        /// <param name="width">The window width.</param>
+        /// <returns>True when the tab bar is shown instead of the rail.</returns>
+        public static bool HasTabBar(double width)
+        {
+            return (DeviceInfo.Idiom != DeviceIdiom.Desktop) && (From(width) == LayoutWidth.Compact);
+        }
+
+        /// <summary>
         /// Returns the page padding for a width.
         /// </summary>
         /// <param name="width">The window width.</param>
         /// <returns>The padding token from Styles.xaml.</returns>
         public static Thickness PagePadding(double width)
         {
-            string key = From(width) == LayoutWidth.Compact ? "PagePaddingCompact" : "PagePaddingWide";
+            string key = HasTabBar(width) ? "PagePaddingCompact" : "PagePaddingWide";
 
             return ResourceLookup.Get(key, new Thickness(16));
         }

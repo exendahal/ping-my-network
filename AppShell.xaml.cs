@@ -112,7 +112,7 @@ namespace PingMyNetwork
         /// <param name="width">The window's width in device-independent units.</param>
         internal void ApplyWindowWidth(double width)
         {
-            bool wide = width >= LayoutWidthUtility.MEDIUM_MIN;
+            bool wide = !LayoutWidthUtility.HasTabBar(width);
 
             if ((width <= 0) || (wide == _IsWide))
             {
@@ -270,7 +270,8 @@ namespace PingMyNetwork
         /// </summary>
         private void ApplyLayout()
         {
-            Reset(Rail, _IsWide && _ChromeShown);
+            // The rail stays on pushed screens, as a desktop navigation pane does.
+            Reset(Rail, _IsWide);
             Reset(TabBar, !_IsWide && _ChromeShown);
 
             SyncActiveRoute();
@@ -391,6 +392,11 @@ namespace PingMyNetwork
             }
 
             _ChromeShown = shown;
+
+            if (_IsWide)
+            {
+                return;
+            }
 
             View chrome = _IsWide ? Rail : TabBar;
             double distance = _IsWide

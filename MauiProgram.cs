@@ -26,6 +26,9 @@ namespace PingMyNetwork
             MauiAppBuilder builder = MauiApp.CreateBuilder();
 
             FlattenFields();
+#if WINDOWS
+            WinUI.KeyboardTap.Register();
+#endif
 
             builder
                 .UseMauiApp<App>()

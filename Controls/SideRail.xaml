@@ -24,13 +24,14 @@
 
             <Border
                 Padding="0,9"
+                SemanticProperties.Description="{x:Static res:AppResources.TabHome}"
                 ClassId="{x:Static util:Routes.HOME}"
                 StrokeShape="RoundRectangle 12"
                 StrokeThickness="0">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnItemTapped" />
                 </Border.GestureRecognizers>
-                <VerticalStackLayout SemanticProperties.Description="{x:Static res:AppResources.TabHome}" Spacing="3">
+                <VerticalStackLayout Spacing="3">
                     <Label Style="{StaticResource RailIcon}" Text="{x:Static util:MaterialIcon.HOME}" />
                     <Label Style="{StaticResource NavCaption}" Text="{x:Static res:AppResources.TabHome}" />
                 </VerticalStackLayout>
@@ -38,13 +39,14 @@
 
             <Border
                 Padding="0,9"
+                SemanticProperties.Description="{x:Static res:AppResources.TabDevices}"
                 ClassId="{x:Static util:Routes.DEVICES}"
                 StrokeShape="RoundRectangle 12"
                 StrokeThickness="0">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnItemTapped" />
                 </Border.GestureRecognizers>
-                <VerticalStackLayout SemanticProperties.Description="{x:Static res:AppResources.TabDevices}" Spacing="3">
+                <VerticalStackLayout Spacing="3">
                     <Label Style="{StaticResource RailIcon}" Text="{x:Static util:MaterialIcon.DEVICES}" />
                     <Label Style="{StaticResource NavCaption}" Text="{x:Static res:AppResources.TabDevices}" />
                 </VerticalStackLayout>
@@ -52,13 +54,14 @@
 
             <Border
                 Padding="0,9"
+                SemanticProperties.Description="{x:Static res:AppResources.TabWifi}"
                 ClassId="{x:Static util:Routes.WIFI}"
                 StrokeShape="RoundRectangle 12"
                 StrokeThickness="0">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnItemTapped" />
                 </Border.GestureRecognizers>
-                <VerticalStackLayout SemanticProperties.Description="{x:Static res:AppResources.TabWifi}" Spacing="3">
+                <VerticalStackLayout Spacing="3">
                     <Label Style="{StaticResource RailIcon}" Text="{x:Static util:MaterialIcon.WIFI}" />
                     <Label Style="{StaticResource NavCaption}" Text="{x:Static res:AppResources.TabWifi}" />
                 </VerticalStackLayout>
@@ -66,13 +69,14 @@
 
             <Border
                 Padding="0,9"
+                SemanticProperties.Description="{x:Static res:AppResources.TabTools}"
                 ClassId="{x:Static util:Routes.TOOLS}"
                 StrokeShape="RoundRectangle 12"
                 StrokeThickness="0">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnItemTapped" />
                 </Border.GestureRecognizers>
-                <VerticalStackLayout SemanticProperties.Description="{x:Static res:AppResources.TabTools}" Spacing="3">
+                <VerticalStackLayout Spacing="3">
                     <Label Style="{StaticResource RailIcon}" Text="{x:Static util:MaterialIcon.HANDYMAN}" />
                     <Label Style="{StaticResource NavCaption}" Text="{x:Static res:AppResources.TabTools}" />
                 </VerticalStackLayout>

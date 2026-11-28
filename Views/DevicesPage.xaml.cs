@@ -253,7 +253,7 @@ namespace PingMyNetwork.Views
             // The footer leaves room for the tab bar.
             ListColumn.Padding = new Thickness(padding.Left, padding.Top, padding.Right, 0);
             // The last row already carries an 8-unit bottom margin.
-            LimitsNote.Margin = new Thickness(4, 8, 4, isWide ? padding.Bottom : TAB_BAR_CLEARANCE);
+            LimitsNote.Margin = new Thickness(4, 8, 4, LayoutWidthUtility.HasTabBar(windowWidth) ? TAB_BAR_CLEARANCE : padding.Bottom);
 
             if (isWide == _IsWide)
             {

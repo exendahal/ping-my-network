@@ -217,7 +217,7 @@ namespace PingMyNetwork.Views
 
             // The last list item leaves room for the tab bar.
             PageGrid.Padding = new Thickness(padding.Left, padding.Top, padding.Right, 0);
-            double clearance = LayoutWidthUtility.From(windowWidth) == LayoutWidth.Compact ? TAB_BAR_CLEARANCE : padding.Bottom;
+            double clearance = LayoutWidthUtility.HasTabBar(windowWidth) ? TAB_BAR_CLEARANCE : padding.Bottom;
             LeftStack.Padding = new Thickness(0, 0, 0, clearance);
             ListClearance.HeightRequest = clearance;
 
