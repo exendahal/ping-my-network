@@ -108,7 +108,7 @@
                                 Grid.Row="1"
                                 Grid.Column="1"
                                 Style="{StaticResource TextBody}"
-                                Text="{x:Static res:AppResources.WhichNetworkBody}" />
+                                Text="{Binding WhichNetworkBody}" />
                             <VerticalStackLayout
                                 Grid.Row="2"
                                 Grid.Column="1"
@@ -130,7 +130,7 @@
                                     CommandParameter=""
                                     HorizontalOptions="Start"
                                     Style="{StaticResource QuietButton}"
-                                    Text="{x:Static res:AppResources.WhichNetworkDifferent}" />
+                                    Text="{Binding WhichNetworkDifferentText}" />
                             </VerticalStackLayout>
                         </Grid>
                     </Border>
@@ -179,6 +179,7 @@
                 <CollectionView
                     x:Name="DeviceList"
                     Grid.Row="1"
+                    SemanticProperties.Description="{x:Static res:AppResources.DevicesTitle}"
                     IsVisible="{Binding HasRows}"
                     ItemsSource="{Binding Devices}"
                     Scrolled="OnListScrolled"
@@ -335,7 +336,7 @@
                             x:Name="LimitsNote"
                             Margin="4,16,4,0"
                             Style="{StaticResource TextLabel}"
-                            Text="{x:Static res:AppResources.DevicesLimitsNote}" />
+                            Text="{OnPlatform Default={x:Static res:AppResources.DevicesLimitsNote}, WinUI={x:Static res:AppResources.DevicesLimitsNoteDesktop}}" />
                     </CollectionView.Footer>
                 </CollectionView>
 

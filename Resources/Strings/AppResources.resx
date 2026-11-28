@@ -72,7 +72,7 @@
   <data name="DetailsGateway" xml:space="preserve"><value>Router (gateway)</value></data>
   <data name="DetailsDhcp" xml:space="preserve"><value>DHCP server</value></data>
   <data name="DetailsIpv6Address" xml:space="preserve"><value>Address</value></data>
-  <data name="DetailsCopyHint" xml:space="preserve"><value>Tap a value to copy it.</value></data>
+  <data name="DetailsCopyHint" xml:space="preserve"><value>Select a value to copy it.</value></data>
   <data name="DetailsCopied" xml:space="preserve"><value>Copied {0}</value></data>
   <data name="ActionShare" xml:space="preserve"><value>Share</value></data>
   <data name="ActionBack" xml:space="preserve"><value>Back</value></data>
@@ -142,7 +142,7 @@
   <data name="ActionPing" xml:space="preserve"><value>Ping</value></data>
   <data name="ActionOpenWebPage" xml:space="preserve"><value>Open web page</value></data>
   <data name="ActionForget" xml:space="preserve"><value>Forget device</value></data>
-  <data name="ActionForgetConfirm" xml:space="preserve"><value>Tap again to forget</value></data>
+  <data name="ActionForgetConfirm" xml:space="preserve"><value>Select again to forget</value></data>
   <data name="DeviceDetailsTitle" xml:space="preserve"><value>Device</value></data>
   <data name="DeviceNameLabel" xml:space="preserve"><value>Name</value></data>
   <data name="DeviceTypeLabel" xml:space="preserve"><value>Type</value></data>
@@ -330,7 +330,7 @@
   <data name="SubnetScope" xml:space="preserve"><value>Scope</value></data>
   <data name="SubnetPrivate" xml:space="preserve"><value>Private</value></data>
   <data name="SubnetPublic" xml:space="preserve"><value>Public</value></data>
-  <data name="SpeedIdle" xml:space="preserve"><value>Tap Start to measure your internet speed.</value></data>
+  <data name="SpeedIdle" xml:space="preserve"><value>Select Start to measure your internet speed.</value></data>
   <data name="SpeedRunning" xml:space="preserve"><value>Testing download, then upload…</value></data>
   <data name="SpeedAgain" xml:space="preserve"><value>Test again</value></data>
   <data name="SpeedUpload" xml:space="preserve"><value>Upload</value></data>
@@ -340,7 +340,7 @@
   <data name="SpeedVerdictOk" xml:space="preserve"><value>Fine for HD streaming and video calls.</value></data>
   <data name="SpeedVerdictSlow" xml:space="preserve"><value>Slow: video calls and streaming may stutter.</value></data>
   <data name="SpeedFooter" xml:space="preserve"><value>Uses Cloudflare's speed test and about 30 MB of data.</value></data>
-  <data name="WakeDevicesHint" xml:space="preserve"><value>Tap one to use its MAC address.</value></data>
+  <data name="WakeDevicesHint" xml:space="preserve"><value>Select one to use its MAC address.</value></data>
   <data name="FieldHost" xml:space="preserve"><value>Host or IP address</value></data>
   <data name="FieldDomain" xml:space="preserve"><value>Domain</value></data>
   <data name="FieldDnsServer" xml:space="preserve"><value>DNS server</value></data>
@@ -433,6 +433,10 @@
   <data name="WhichNetworkBody" xml:space="preserve"><value>You're on an access point the app hasn't seen before. Two places can use the same Wi-Fi name, so pick the network it belongs to. Your answer is remembered.</value></data>
   <data name="WhichNetworkChoiceFormat" xml:space="preserve"><value>The one with {0} devices, last scanned {1:d}</value></data>
   <data name="WhichNetworkDifferent" xml:space="preserve"><value>A different place</value></data>
+  <data name="LinkNetworkQuestionFormat" xml:space="preserve"><value>Is {0} part of a network you know?</value></data>
+  <data name="LinkNetworkBody" xml:space="preserve"><value>It uses the same router as a network you've scanned. Routers often give each band its own Wi-Fi name. Link them to share devices, names and Known status. Keep a guest network separate.</value></data>
+  <data name="LinkNetworkChoiceFormat" xml:space="preserve"><value>Same network as {0}</value></data>
+  <data name="LinkNetworkSeparate" xml:space="preserve"><value>No, keep it separate</value></data>
   <data name="DetailsSectionInternet" xml:space="preserve"><value>Internet</value></data>
   <data name="DetailsPublicIp" xml:space="preserve"><value>Public IP address</value></data>
   <data name="OverlapNone" xml:space="preserve"><value>no overlapping networks</value></data>
@@ -471,4 +475,8 @@ System: {2}</value></data>
   <data name="StoreGooglePlay" xml:space="preserve"><value>Google Play</value></data>
   <data name="StoreApple" xml:space="preserve"><value>the App Store</value></data>
   <data name="StoreMicrosoft" xml:space="preserve"><value>the Microsoft Store</value></data>
+  <data name="DevicesLimitsNoteDesktop" xml:space="preserve"><value>Only devices that answer ping are found.</value></data>
+  <data name="DeviceMovedTitle" xml:space="preserve"><value>Seen before on another address?</value></data>
+  <data name="DeviceMovedBody" xml:space="preserve"><value>A device that gets a new address can look new. If this is one you already know, merge it to keep its name and Known status.</value></data>
+  <data name="ActionMergeInto" xml:space="preserve"><value>It's {0} ({1})</value></data>
 </root>

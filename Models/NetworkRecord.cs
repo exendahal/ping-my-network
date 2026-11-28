@@ -18,6 +18,11 @@ namespace PingMyNetwork.Models
         public string Key { get; set; } = string.Empty;
 
         /// <summary>
+        /// Keys of other Wi-Fi names the user linked to this network, such as a router's 2.4 GHz name.
+        /// </summary>
+        public List<string> OtherKeys { get; set; } = [];
+
+        /// <summary>
         /// The access point BSSIDs seen on this network.
         /// </summary>
         public List<string> AccessPoints { get; set; } = [];
@@ -46,6 +51,20 @@ namespace PingMyNetwork.Models
         /// Every device seen on this network.
         /// </summary>
         public List<NetworkDevice> Devices { get; set; } = [];
+
+        #endregion
+
+        #region Methods
+
+        /// <summary>
+        /// Whether a network key is this network's own or one linked to it.
+        /// </summary>
+        /// <param name="key">The key.</param>
+        /// <returns>True when it belongs to this network.</returns>
+        public bool HasKey(string key)
+        {
+            return (Key == key) || OtherKeys.Contains(key);
+        }
 
         #endregion
     }

@@ -124,11 +124,74 @@ namespace PingMyNetwork.Resources.Strings {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tap again to forget.
+        ///   Looks up a localized string similar to Select again to forget.
         /// </summary>
         public static string ActionForgetConfirm {
             get {
                 return ResourceManager.GetString("ActionForgetConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to It&apos;s {0} ({1}).
+        /// </summary>
+        public static string ActionMergeInto {
+            get {
+                return ResourceManager.GetString("ActionMergeInto", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Is {0} part of a network you know?.
+        /// </summary>
+        public static string LinkNetworkQuestionFormat {
+            get {
+                return ResourceManager.GetString("LinkNetworkQuestionFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to It uses the same router as a network you&apos;ve scanned. Routers often give each band its own Wi-Fi name. Link them to share devices, names and Known status. Keep a guest network separate..
+        /// </summary>
+        public static string LinkNetworkBody {
+            get {
+                return ResourceManager.GetString("LinkNetworkBody", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Same network as {0}.
+        /// </summary>
+        public static string LinkNetworkChoiceFormat {
+            get {
+                return ResourceManager.GetString("LinkNetworkChoiceFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No, keep it separate.
+        /// </summary>
+        public static string LinkNetworkSeparate {
+            get {
+                return ResourceManager.GetString("LinkNetworkSeparate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Seen before on another address?.
+        /// </summary>
+        public static string DeviceMovedTitle {
+            get {
+                return ResourceManager.GetString("DeviceMovedTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A device that gets a new address can look new. If this is one you already know, merge it to keep its name and Known status..
+        /// </summary>
+        public static string DeviceMovedBody {
+            get {
+                return ResourceManager.GetString("DeviceMovedBody", resourceCulture);
             }
         }
         
@@ -309,6 +372,15 @@ namespace PingMyNetwork.Resources.Strings {
         public static string StoreMicrosoft {
             get {
                 return ResourceManager.GetString("StoreMicrosoft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only devices that answer ping are found..
+        /// </summary>
+        public static string DevicesLimitsNoteDesktop {
+            get {
+                return ResourceManager.GetString("DevicesLimitsNoteDesktop", resourceCulture);
             }
         }
         
@@ -655,7 +727,7 @@ namespace PingMyNetwork.Resources.Strings {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tap a value to copy it..
+        ///   Looks up a localized string similar to Select a value to copy it..
         /// </summary>
         public static string DetailsCopyHint {
             get {
@@ -2976,7 +3048,7 @@ namespace PingMyNetwork.Resources.Strings {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tap Start to measure your internet speed..
+        ///   Looks up a localized string similar to Select Start to measure your internet speed..
         /// </summary>
         public static string SpeedIdle {
             get {
@@ -3921,7 +3993,7 @@ namespace PingMyNetwork.Resources.Strings {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tap one to use its MAC address..
+        ///   Looks up a localized string similar to Select one to use its MAC address..
         /// </summary>
         public static string WakeDevicesHint {
             get {

@@ -93,6 +93,28 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <Border IsVisible="{Binding HasMoveCandidates}" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                        <Label
+                            SemanticProperties.HeadingLevel="Level2"
+                            Style="{StaticResource TextHeadline}"
+                            Text="{x:Static res:AppResources.DeviceMovedTitle}" />
+                        <Label Style="{StaticResource TextBody}" Text="{x:Static res:AppResources.DeviceMovedBody}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding MoveCandidates}" Spacing="{StaticResource SpaceXs}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MoveCandidate">
+                                    <Button
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DeviceDetailsViewModel}}, Path=MergeCommand, x:DataType=vm:DeviceDetailsViewModel}"
+                                        CommandParameter="{Binding .}"
+                                        HorizontalOptions="Start"
+                                        Style="{StaticResource QuietButton}"
+                                        Text="{Binding Label}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
                 <Border Style="{StaticResource GroupCard}">
                     <VerticalStackLayout>
                         <Grid
@@ -103,17 +125,22 @@
                                 FontSize="{StaticResource FontBody}"
                                 Text="{x:Static res:AppResources.DeviceNameLabel}"
                                 VerticalOptions="Center" />
-                            <Entry
-                                x:Name="NameEntry"
+                            <Border
                                 Grid.Column="1"
-                                BackgroundColor="Transparent"
-                                Completed="OnNameCommitted"
-                                Focused="OnNameFocused"
-                                HorizontalTextAlignment="End"
-                                Placeholder="{Binding AutoName}"
-                                ReturnType="Done"
-                                Text="{Binding EditableName}"
-                                Unfocused="OnNameCommitted" />
+                                Margin="0,6"
+                                Padding="12,0,4,0"
+                                StrokeShape="RoundRectangle 8"
+                                Style="{StaticResource GroupCard}">
+                                <Entry
+                                    x:Name="NameEntry"
+                                    Completed="OnNameCommitted"
+                                    Focused="OnNameFocused"
+                                    Placeholder="{Binding AutoName}"
+                                    ReturnType="Done"
+                                    SemanticProperties.Description="{x:Static res:AppResources.DeviceNameLabel}"
+                                    Text="{Binding EditableName}"
+                                    Unfocused="OnNameCommitted" />
+                            </Border>
                         </Grid>
                         <BoxView Style="{StaticResource RowSeparator}" />
                         <Grid

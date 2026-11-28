@@ -178,6 +178,18 @@ namespace PingMyNetwork.ViewModels
         [ObservableProperty]
         public partial string ForgetText { get; set; } = AppResources.ActionForget;
 
+        /// <summary>
+        /// Remembered devices this one may be, seen on a new address.
+        /// </summary>
+        [ObservableProperty]
+        public partial IReadOnlyList<MoveCandidate> MoveCandidates { get; set; } = [];
+
+        /// <summary>
+        /// Whether to ask if this is a remembered device on a new address.
+        /// </summary>
+        [ObservableProperty]
+        public partial bool HasMoveCandidates { get; set; }
+
         #endregion
 
         #region Methods
@@ -277,6 +289,21 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
+        /// Folds this device into the remembered device the user picked.
+        /// </summary>
+        /// <param name="candidate">The remembered device.</param>
+        /// <returns>A task that completes once saved.</returns>
+        [RelayCommand]
+        private async Task MergeAsync(MoveCandidate candidate)
+        {
+            if (DeviceId is not null)
+            {
+                // The merged record keeps this id, so the page stays on it.
+                await _Manager.MergeAsync(DeviceId, candidate.Id);
+            }
+        }
+
+        /// <summary>
         /// Pings the device four times and shows the result.
         /// </summary>
         /// <returns>A task that completes with the result shown.</returns>
@@ -337,7 +364,8 @@ namespace PingMyNetwork.ViewModels
         /// Forgets the device on a second tap within a few seconds.
         /// </summary>
         /// <returns>A task that completes once forgotten or the confirmation lapses.</returns>
-        [RelayCommand]
+        // The confirming tap arrives while the first tap's wait is still running.
+        [RelayCommand(AllowConcurrentExecutions = true)]
         private async Task ForgetAsync()
         {
             if (DeviceId is null)
@@ -464,8 +492,24 @@ namespace PingMyNetwork.ViewModels
             if (device is null)
             {
                 Sections = [];
+                MoveCandidates = [];
+                HasMoveCandidates = false;
                 return;
             }
+
+            List<MoveCandidate> candidates = _Manager.MoveCandidates(device.Id)
+                .Select(other => new MoveCandidate(
+                    other.Id,
+                    NetworkFormat.Text(AppResources.ActionMergeInto, DeviceDescriber.DisplayName(other), other.IpAddress)))
+                .ToList();
+
+            // Scans report changes often; rebuilding the buttons each time would flicker.
+            if (!candidates.SequenceEqual(MoveCandidates))
+            {
+                MoveCandidates = candidates;
+            }
+
+            HasMoveCandidates = candidates.Count > 0;
 
             Name = DeviceDescriber.DisplayName(device);
             Icon = DeviceDescriber.Icon(device.Type);
@@ -549,4 +593,11 @@ namespace PingMyNetwork.ViewModels
 
         #endregion
     }
+
+    /// <summary>
+    /// A remembered device offered as "the same device on a new address".
+    /// </summary>
+    /// <param name="Id">Its id.</param>
+    /// <param name="Label">The button text.</param>
+    public sealed record MoveCandidate(string Id, string Label);
 }

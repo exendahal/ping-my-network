@@ -43,6 +43,11 @@ namespace PingMyNetwork.Implementation
         private static readonly TimeSpan AWAY_TIME = TimeSpan.FromHours(1);
 
         /// <summary>
+        /// Most remembered devices offered as "the same device on a new address".
+        /// </summary>
+        private const int MOVE_CANDIDATES = 3;
+
+        /// <summary>
         /// Common mDNS service types used to read device names.
         /// </summary>
         private static readonly string[] MDNS_TYPES =
@@ -174,6 +179,20 @@ namespace PingMyNetwork.Implementation
                 lock (_Gate)
                 {
                     return [.. _Candidates];
+                }
+            }
+        }
+
+        /// <summary>
+        /// Whether the candidates are other Wi-Fi names on the same router, rather than same-named networks.
+        /// </summary>
+        public bool IsLinkQuestion
+        {
+            get
+            {
+                lock (_Gate)
+                {
+                    return (_Candidates.Count > 0) && (NetworkKey(_Monitor.Current) is string key) && !_Candidates.Any(candidate => candidate.HasKey(key));
                 }
             }
         }
@@ -331,6 +350,15 @@ namespace PingMyNetwork.Implementation
                 foreach (NetworkDevice device in record.Devices.Where(device => device.IsNew).ToList())
                 {
                     FoldDuplicate(device, record);
+
+                    // Held apart because only the address matched; mDNS often stays silent, so rejoin unless something disagrees.
+                    if (record.Devices.Contains(device)
+                        && (record.Devices.FirstOrDefault(older => (older != device) && !older.IsOnline
+                            && (older.IpAddress == device.IpAddress)
+                            && DeviceIdentity.CouldBeSame(older, device)) is NetworkDevice older))
+                    {
+                        MergeInto(older, device, record);
+                    }
                 }
             }
 
@@ -545,6 +573,11 @@ namespace PingMyNetwork.Implementation
                     record = new NetworkRecord { Key = key, Name = network.Ssid ?? string.Empty };
                     _Networks!.Add(record);
                 }
+                else if (!record.HasKey(key))
+                {
+                    // Another Wi-Fi name on the same router, linked by the user.
+                    record.OtherKeys.Add(key);
+                }
 
                 Remember(record, network.Bssid);
 
@@ -569,7 +602,8 @@ namespace PingMyNetwork.Implementation
                 candidates = [.. _Candidates];
             }
 
-            if (candidates.Count == 0)
+            // A guest network can share the router, so linking another Wi-Fi name is always the user's call.
+            if ((candidates.Count == 0) || IsLinkQuestion)
             {
                 return null;
             }
@@ -644,6 +678,63 @@ namespace PingMyNetwork.Implementation
                 device.Type = type;
                 device.IsTypeSetByUser = true;
             });
+        }
+
+        /// <summary>
+        /// Remembered devices that a new, unknown device may be, seen on a new address.
+        /// </summary>
+        /// <param name="id">The new device's id.</param>
+        /// <returns>Copies of up to three offline devices, most recently seen first.</returns>
+        /// <remarks>
+        /// Without a MAC or name to go on, only the user can tell; this just narrows the choice.
+        /// </remarks>
+        public IReadOnlyList<NetworkDevice> MoveCandidates(string id)
+        {
+            lock (_Gate)
+            {
+                if ((_Network?.Devices.FirstOrDefault(device => device.Id == id) is not NetworkDevice device)
+                    || device.IsKnown || !device.IsOnline || device.IsThisDevice || device.IsGateway)
+                {
+                    return [];
+                }
+
+                return _Network.Devices
+                    .Where(other => (other != device)
+                        && !other.IsOnline
+                        && (other.IsKnown || (other.CustomName is not null))
+                        // A moved device is first seen at its new address after it was last seen at the old one.
+                        && (device.FirstSeen >= other.LastSeen)
+                        && DeviceIdentity.CouldBeSame(other, device))
+                    .OrderByDescending(other => other.LastSeen)
+                    .Take(MOVE_CANDIDATES)
+                    .Select(other => other.Clone())
+                    .ToList();
+            }
+        }
+
+        /// <summary>
+        /// Folds a device into the remembered device the user says it is.
+        /// </summary>
+        /// <param name="id">The device just found.</param>
+        /// <param name="olderId">The remembered device it is.</param>
+        /// <returns>A task that completes once saved.</returns>
+        public async Task MergeAsync(string id, string olderId)
+        {
+            lock (_Gate)
+            {
+                if ((_Network is not NetworkRecord network)
+                    || (network.Devices.FirstOrDefault(device => device.Id == id) is not NetworkDevice device)
+                    || (network.Devices.FirstOrDefault(other => other.Id == olderId) is not NetworkDevice older)
+                    || (older == device))
+                {
+                    return;
+                }
+
+                MergeInto(older, device, network);
+            }
+
+            Changed?.Invoke(this, EventArgs.Empty);
+            await SaveAsync();
         }
 
         /// <summary>
@@ -728,7 +819,7 @@ namespace PingMyNetwork.Implementation
                     return;
                 }
 
-                HashSet<string> keys = [.. restored.Select(record => record.Key)];
+                HashSet<string> keys = [.. restored.SelectMany(record => record.OtherKeys.Append(record.Key))];
 
                 _Networks.RemoveAll(record => (record.IsMine != true) && keys.Contains(record.Key));
                 _Networks.AddRange(restored);
@@ -813,7 +904,8 @@ namespace PingMyNetwork.Implementation
             {
                 foreach (NetworkServiceInfo service in services.Where(service => service.IpAddress is not null))
                 {
-                    if (record.Devices.FirstOrDefault(device => device.IpAddress == service.IpAddress) is not NetworkDevice device)
+                    // An offline record can still hold the address its new sighting answered on.
+                    if (record.Devices.FirstOrDefault(device => device.IsOnline && (device.IpAddress == service.IpAddress)) is not NetworkDevice device)
                     {
                         continue;
                     }
@@ -946,12 +1038,15 @@ namespace PingMyNetwork.Implementation
                 return (null, null, []);
             }
 
-            List<NetworkRecord> candidates = _Networks!.Where(record => record.Key == key).ToList();
+            List<NetworkRecord> candidates = _Networks!.Where(record => record.HasKey(key)).ToList();
             string? bssid = network.Bssid;
 
             if (candidates.Count == 0)
             {
-                return ($"new:{key}", null, []);
+                // Routers often give each band its own name; offer to link it to the network it shares a router with.
+                List<NetworkRecord> siblings = SameRouterNetworks(network, key);
+
+                return siblings.Count > 0 ? ($"link:{key}|{bssid}", null, siblings) : ($"new:{key}", null, []);
             }
 
             if (bssid is null)
@@ -974,6 +1069,29 @@ namespace PingMyNetwork.Implementation
             }
 
             return ($"ask:{key}|{bssid}", null, candidates);
+        }
+
+        /// <summary>
+        /// Remembered networks under another Wi-Fi name on the same router. Caller holds the lock.
+        /// </summary>
+        /// <param name="network">The connection.</param>
+        /// <param name="key">Its network key, which no remembered network has.</param>
+        /// <returns>The networks, or empty.</returns>
+        /// <remarks>
+        /// Same router address and the same router hardware: a sibling BSSID, or on Windows, which reports no BSSID, the router's MAC.
+        /// </remarks>
+        private List<NetworkRecord> SameRouterNetworks(NetworkSnapshot network, string key)
+        {
+            string? bssid = network.Bssid;
+            string? routerMac = bssid is null ? CachedMac(network.Gateway!) : null;
+
+            return _Networks!
+                .Where(record => record.Key.EndsWith($"|{network.Gateway}", StringComparison.Ordinal) && !record.HasKey(key))
+                .Where(record => (bssid is not null)
+                    ? record.AccessPoints.Any(point => DeviceIdentity.IsSameRouter(point, bssid))
+                    : (routerMac is not null) && record.Devices.Any(device => (device.IpAddress == network.Gateway)
+                        && string.Equals(device.MacAddress, routerMac, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
         }
 
         /// <summary>
@@ -1002,7 +1120,11 @@ namespace PingMyNetwork.Implementation
 
             lock (_Gate)
             {
-                NetworkDevice? device = record.Devices.FirstOrDefault(known => DeviceIdentity.Matches(known, sighting));
+                // This device and the router hold their addresses, so the address may vouch for them.
+                bool isRole = (answer.IpAddress == network.IpAddress) || (answer.IpAddress == network.Gateway);
+                NetworkDevice? device = record.Devices.FirstOrDefault(known => isRole
+                    ? DeviceIdentity.Matches(known, sighting)
+                    : DeviceIdentity.IsTrustedMatch(known, sighting));
 
                 if (device is null)
                 {
@@ -1186,11 +1308,20 @@ namespace PingMyNetwork.Implementation
             NetworkDevice? older = network.Devices.FirstOrDefault(other => (other != device)
                 && DeviceIdentity.IsSameDeviceMoved(other, device));
 
-            if (older is null)
+            if (older is not null)
             {
-                return;
+                MergeInto(older, device, network);
             }
+        }
 
+        /// <summary>
+        /// Moves a device's latest sighting onto its older record and drops the newer one. Caller holds the lock.
+        /// </summary>
+        /// <param name="older">The record to keep.</param>
+        /// <param name="device">The newer record to fold in.</param>
+        /// <param name="network">The network both are on.</param>
+        private static void MergeInto(NetworkDevice older, NetworkDevice device, NetworkRecord network)
+        {
             older.CustomName = device.CustomName ?? older.CustomName;
             older.IsKnown |= device.IsKnown;
 

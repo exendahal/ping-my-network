@@ -34,6 +34,46 @@ namespace PingMyNetwork.Helper.Utilities
         /// <returns>True when the strongest shared identifier is equal.</returns>
         public static bool Matches(NetworkDevice first, NetworkDevice second)
         {
+            return DecideIdentity(first, second) ?? (first.IpAddress == second.IpAddress);
+        }
+
+        /// <summary>
+        /// Whether a sighting is a remembered device, without letting an address alone vouch for an identifiable device.
+        /// </summary>
+        /// <param name="known">The remembered device.</param>
+        /// <param name="sighting">What a scan just found.</param>
+        /// <returns>True when they are one device.</returns>
+        /// <remarks>
+        /// Another device that takes over a known device's address must not inherit its name and Known status.
+        /// When the sighting's own names turn up later, the duplicate folds back into the known record.
+        /// </remarks>
+        public static bool IsTrustedMatch(NetworkDevice known, NetworkDevice sighting)
+        {
+            return DecideIdentity(known, sighting) ?? ((known.IpAddress == sighting.IpAddress) && !IsIdentifiable(known));
+        }
+
+        /// <summary>
+        /// Whether nothing the two devices reveal says they are different.
+        /// </summary>
+        /// <param name="first">One device.</param>
+        /// <param name="second">The other.</param>
+        /// <returns>True when no MAC, name, certificate or maker disagrees.</returns>
+        public static bool CouldBeSame(NetworkDevice first, NetworkDevice second)
+        {
+            return (DecideMac(first.MacAddress, second.MacAddress) != false)
+                && (DecideOwnName(first, second) != false)
+                && (Decide(first.CertThumbprint, second.CertThumbprint) != false)
+                && (Decide(first.Vendor, second.Vendor) != false);
+        }
+
+        /// <summary>
+        /// Decides by the strongest identifier both sightings have, ignoring the IP address.
+        /// </summary>
+        /// <param name="first">One sighting.</param>
+        /// <param name="second">The other.</param>
+        /// <returns>Whether they are one device, or null when no identifier decides.</returns>
+        private static bool? DecideIdentity(NetworkDevice first, NetworkDevice second)
+        {
             if (DecideMac(first.MacAddress, second.MacAddress) is bool byMac)
             {
                 return byMac;
@@ -44,17 +84,7 @@ namespace PingMyNetwork.Helper.Utilities
                 return DecideOwnName(first, second) ?? false;
             }
 
-            if (DecideName(first.NetBiosName, second.NetBiosName) is bool byNetBios)
-            {
-                return byNetBios;
-            }
-
-            if (DecideName(first.HostName, second.HostName) is bool byHost)
-            {
-                return byHost;
-            }
-
-            return first.IpAddress == second.IpAddress;
+            return DecideName(first.NetBiosName, second.NetBiosName) ?? DecideName(first.HostName, second.HostName);
         }
 
         /// <summary>
@@ -320,6 +350,28 @@ namespace PingMyNetwork.Helper.Utilities
             Debug.Assert(Matches(
                 new NetworkDevice { IpAddress = "192.168.1.30", HostName = "nas.lan" },
                 new NetworkDevice { IpAddress = "192.168.1.30" }));
+
+            // An address alone does not vouch for an identifiable device, only for an anonymous one.
+            Debug.Assert(!IsTrustedMatch(
+                new NetworkDevice { IpAddress = "192.168.1.30", MdnsName = "Anna's iPhone" },
+                new NetworkDevice { IpAddress = "192.168.1.30" }));
+            Debug.Assert(IsTrustedMatch(
+                new NetworkDevice { IpAddress = "192.168.1.30" },
+                new NetworkDevice { IpAddress = "192.168.1.30" }));
+            Debug.Assert(IsTrustedMatch(
+                new NetworkDevice { IpAddress = "192.168.1.30", HostName = "nas.lan" },
+                new NetworkDevice { IpAddress = "192.168.1.31", HostName = "NAS.lan" }));
+
+            // Could be the same unless something disagrees.
+            Debug.Assert(CouldBeSame(new NetworkDevice { IpAddress = "192.168.1.2" }, new NetworkDevice { IpAddress = "192.168.1.9" }));
+            Debug.Assert(CouldBeSame(
+                new NetworkDevice { MacAddress = "06:34:14:08:35:24" },
+                new NetworkDevice { MacAddress = "3A:6F:F4:E1:C9:F7" }));
+            Debug.Assert(!CouldBeSame(new NetworkDevice { MdnsName = "Pixel 3" }, new NetworkDevice { MdnsName = "Galaxy S24" }));
+            Debug.Assert(!CouldBeSame(new NetworkDevice { Vendor = "Xiaomi" }, new NetworkDevice { Vendor = "Apple" }));
+            Debug.Assert(!CouldBeSame(
+                new NetworkDevice { MacAddress = "A4:BB:CC:00:00:01" },
+                new NetworkDevice { MacAddress = "A4:BB:CC:00:00:02" }));
         }
 
         #endregion

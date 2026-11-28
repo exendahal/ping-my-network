@@ -188,6 +188,18 @@ namespace PingMyNetwork.ViewModels
         public partial string WhichNetworkQuestion { get; set; } = string.Empty;
 
         /// <summary>
+        /// Why the app asks, for a same-named network or another Wi-Fi name on the same router.
+        /// </summary>
+        [ObservableProperty]
+        public partial string WhichNetworkBody { get; set; } = AppResources.WhichNetworkBody;
+
+        /// <summary>
+        /// The button for "none of these".
+        /// </summary>
+        [ObservableProperty]
+        public partial string WhichNetworkDifferentText { get; set; } = AppResources.WhichNetworkDifferent;
+
+        /// <summary>
         /// Whether to ask who owns this network.
         /// </summary>
         [ObservableProperty]
@@ -666,19 +678,28 @@ namespace PingMyNetwork.ViewModels
 
             IReadOnlyList<NetworkRecord> candidates = _Manager.Candidates;
 
-            AskWhichNetwork = candidates.Count > 0;
-            WhichNetworkQuestion = NetworkFormat.Text(AppResources.WhichNetworkQuestionFormat, _Monitor.Current.Ssid ?? NetworkName);
+            bool isLink = _Manager.IsLinkQuestion;
+            string ssid = _Monitor.Current.Ssid ?? NetworkName;
 
-            if (!candidates.Select(candidate => candidate.Id).SequenceEqual(NetworkChoices.Select(choice => choice.Id)))
-            {
-                NetworkChoices = candidates
-                    .Select(candidate => new NetworkChoice(
-                        candidate.Id,
-                        NetworkFormat.Text(
+            AskWhichNetwork = candidates.Count > 0;
+            WhichNetworkQuestion = NetworkFormat.Text(isLink ? AppResources.LinkNetworkQuestionFormat : AppResources.WhichNetworkQuestionFormat, ssid);
+            WhichNetworkBody = isLink ? AppResources.LinkNetworkBody : AppResources.WhichNetworkBody;
+            WhichNetworkDifferentText = isLink ? AppResources.LinkNetworkSeparate : AppResources.WhichNetworkDifferent;
+
+            List<NetworkChoice> choices = candidates
+                .Select(candidate => new NetworkChoice(
+                    candidate.Id,
+                    isLink
+                        ? NetworkFormat.Text(AppResources.LinkNetworkChoiceFormat, candidate.Name)
+                        : NetworkFormat.Text(
                             AppResources.WhichNetworkChoiceFormat,
                             candidate.Devices.Count,
                             candidate.LastScan?.LocalDateTime ?? DateTime.Now)))
-                    .ToList();
+                .ToList();
+
+            if (!choices.SequenceEqual(NetworkChoices))
+            {
+                NetworkChoices = choices;
             }
 
             bool? isMine = _Manager.IsMine;
