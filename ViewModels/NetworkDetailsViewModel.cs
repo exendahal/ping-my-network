@@ -103,7 +103,7 @@ namespace PingMyNetwork.ViewModels
             _CopiedCancel?.Cancel();
             _CopiedCancel = new CancellationTokenSource();
 
-            CopiedText = NetworkFormat.Text(AppResources.DetailsCopied, row.Title.ToLowerInvariant());
+            CopiedText = NetworkFormat.Text(AppResources.DetailsCopied, NetworkFormat.InSentence(row.Title));
             IsCopiedVisible = true;
 
             try

@@ -282,11 +282,31 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
+        /// Lowercases a label's first letter for use mid-sentence, leaving acronyms such as IP alone.
+        /// </summary>
+        /// <param name="label">The label, e.g. "Network name".</param>
+        /// <returns>The label as it reads inside a sentence.</returns>
+        public static string InSentence(string label)
+        {
+            if ((label.Length == 0) || ((label.Length > 1) && char.IsUpper(label[1])))
+            {
+                return label;
+            }
+
+            return char.ToLower(label[0], CultureInfo.CurrentCulture) + label[1..];
+        }
+
+        /// <summary>
         /// Checks the formatting rules against known cases in Debug builds.
         /// </summary>
         [Conditional("DEBUG")]
         public static void SelfCheck()
         {
+            Debug.Assert(InSentence("IP address") == "IP address");
+            Debug.Assert(InSentence("Network name") == "network name");
+            Debug.Assert(InSentence("Access point (BSSID)") == "access point (BSSID)");
+            Debug.Assert(InSentence(string.Empty) == string.Empty);
+
             Debug.Assert(Provider("WorldLink Communications Pvt. Ltd.") == "WorldLink Communications");
             Debug.Assert(Provider("Comcast Cable Communications, LLC") == "Comcast Cable Communications");
             Debug.Assert(Provider("Deutsche Telekom AG") == "Deutsche Telekom");

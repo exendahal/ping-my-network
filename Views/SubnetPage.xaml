@@ -43,8 +43,39 @@
                             Text="{x:Static res:AppResources.SubnetInvalid}" />
                     </VerticalStackLayout>
                 </Border>
+                <Label
+                    Margin="16,0"
+                    Style="{StaticResource TextLabel}"
+                    Text="{x:Static res:AppResources.DetailsCopyHint}" />
                 <controls:DetailSectionsView CopyCommand="{Binding CopyCommand}" Sections="{Binding Sections}" />
             </VerticalStackLayout>
         </ScrollView>
+
+        <!--  Same toast as Network details.  -->
+        <Border
+            Grid.Row="1"
+            Margin="0,0,0,24"
+            Padding="16,10"
+            BackgroundColor="{AppThemeBinding Light={StaticResource OnSurfaceLight},
+                                              Dark={StaticResource SurfaceDark}}"
+            HorizontalOptions="Center"
+            InputTransparent="True"
+            IsVisible="{Binding IsCopiedVisible}"
+            StrokeShape="RoundRectangle 20"
+            StrokeThickness="0"
+            VerticalOptions="End">
+            <HorizontalStackLayout Spacing="{StaticResource SpaceS}">
+                <Label
+                    FontSize="{StaticResource IconS}"
+                    Style="{StaticResource Icon}"
+                    Text="{x:Static util:MaterialIcon.CHECK_CIRCLE}"
+                    TextColor="{StaticResource AccentDark}" />
+                <Label
+                    FontSize="{StaticResource FontLabel}"
+                    Text="{Binding CopiedText}"
+                    TextColor="{StaticResource OnSurfaceDark}"
+                    VerticalTextAlignment="Center" />
+            </HorizontalStackLayout>
+        </Border>
     </Grid>
 </views:ToolPage>
