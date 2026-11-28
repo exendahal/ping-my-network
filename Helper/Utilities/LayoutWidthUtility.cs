@@ -10,17 +10,17 @@ namespace PingMyNetwork.Helper.Utilities
         #region Variables
 
         /// <summary>
-        /// Below this is Compact: bottom tab bar, one pane. Matches sill_app's WIDE_BREAKPOINT.
+        /// Minimum width for Medium; below this is Compact.
         /// </summary>
         public const double MEDIUM_MIN = 600;
 
         /// <summary>
-        /// From here, Expanded: multi-column dashboard.
+        /// Minimum width for Expanded.
         /// </summary>
         public const double EXPANDED_MIN = 1024;
 
         /// <summary>
-        /// From here, Large: content capped and centred.
+        /// Minimum width for Large.
         /// </summary>
         public const double LARGE_MIN = 1440;
 
@@ -29,10 +29,10 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// The width class for a width.
+        /// Returns the width class for a width.
         /// </summary>
         /// <param name="width">Width in device-independent units.</param>
-        /// <returns>The class.</returns>
+        /// <returns>The width class.</returns>
         public static LayoutWidth From(double width)
         {
             if (width >= LARGE_MIN)
@@ -49,10 +49,9 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Page padding for a width. Narrow pages leave room at the bottom for the floating tab bar;
-        /// wide ones have the rail instead.
+        /// Returns the page padding for a width.
         /// </summary>
-        /// <param name="width">The window's width, which decides whether the rail or the tab bar shows.</param>
+        /// <param name="width">The window width.</param>
         /// <returns>The padding token from Styles.xaml.</returns>
         public static Thickness PagePadding(double width)
         {

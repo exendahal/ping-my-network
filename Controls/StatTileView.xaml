@@ -6,10 +6,7 @@
     xmlns:controls="clr-namespace:PingMyNetwork.Controls"
     xmlns:util="clr-namespace:PingMyNetwork.Helper.Utilities">
 
-    <!--
-        One figure with its caption (from sill_app). A grid rather than a stack, so a long value
-        truncates inside the tile instead of pushing the tile wider than its column.
-    -->
+    <!--  A grid so a long value truncates instead of widening the tile.  -->
     <Border
         Padding="16,13"
         BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight},

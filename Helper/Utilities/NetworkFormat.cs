@@ -9,7 +9,7 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// Turns raw network values into the words and numbers the screens show.
+    /// Formats network values for display.
     /// </summary>
     public static partial class NetworkFormat
     {
@@ -31,7 +31,7 @@ namespace PingMyNetwork.Helper.Utilities
         private const int FAIR_PERCENT = 40;
 
         /// <summary>
-        /// Router latency at or under this is Good. A home router normally answers in a few ms.
+        /// Router latency at or under this is Good.
         /// </summary>
         private const double GOOD_LATENCY_MS = 20;
 
@@ -45,8 +45,7 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// Formats an IPv4 address stored the way the library stores it: first octet in the lowest
-        /// byte.
+        /// Formats a packed IPv4 address with the first octet in the lowest byte.
         /// </summary>
         /// <param name="address">The packed address.</param>
         /// <returns>Dotted notation, or null for 0.</returns>
@@ -61,16 +60,18 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Keeps a BSSID only when it really is a MAC address. Windows reports the adapter's id in
-        /// that field, which would mislead anyone reading it as the access point.
+        /// Returns the BSSID only when it is a real MAC address.
         /// </summary>
-        /// <param name="bssid">Whatever the platform reported.</param>
+        /// <remarks>
+        /// Windows reports the adapter id in this field.
+        /// </remarks>
+        /// <param name="bssid">The reported BSSID.</param>
         /// <returns>The MAC address in upper case, or null.</returns>
         public static string? Bssid(object? bssid)
         {
             string? text = bssid?.ToString();
 
-            // Android hands apps without location access a placeholder instead of the real one.
+            // Android returns a placeholder without location access.
             if (string.IsNullOrWhiteSpace(text) || !MacPattern().IsMatch(text) || (text == "02:00:00:00:00:00"))
             {
                 return null;
@@ -80,10 +81,10 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Signal quality as a percentage, from whichever reading the platform provides.
+        /// Returns signal quality as a percentage.
         /// </summary>
         /// <param name="rssiDbm">Raw strength, when known.</param>
-        /// <param name="signalBars">Signal bars from 0 to 5, which is all Windows reports.</param>
+        /// <param name="signalBars">Signal bars from 0 to 5, as reported on Windows.</param>
         /// <returns>0 to 100, or null when neither is known.</returns>
         public static int? SignalPercent(int? rssiDbm, object? signalBars)
         {
@@ -102,7 +103,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The status level for a signal percentage.
+        /// Returns the status level for a signal percentage.
         /// </summary>
         /// <param name="percent">Signal from 0 to 100.</param>
         /// <returns>Good, Fair, Poor or Bad.</returns>
@@ -122,7 +123,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// One word for a signal percentage.
+        /// Returns a word describing a signal percentage.
         /// </summary>
         /// <param name="percent">Signal from 0 to 100.</param>
         /// <returns>Excellent, Good, Fair or Weak.</returns>
@@ -142,7 +143,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The status level for a round trip to the router.
+        /// Returns the status level for a router round trip.
         /// </summary>
         /// <param name="milliseconds">Average round trip.</param>
         /// <returns>Good, Fair or Poor.</returns>
@@ -157,17 +158,18 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// A round trip for display. Ping reports whole milliseconds, so a LAN reply often reads 0.
+        /// Formats a round trip time.
         /// </summary>
         /// <param name="milliseconds">The round trip.</param>
         /// <returns>For example "12 ms", or "&lt; 1 ms".</returns>
         public static string Latency(double milliseconds)
         {
+            // Ping reports whole milliseconds, so a LAN reply reads 0.
             return milliseconds < 1 ? AppResources.LatencyUnderOne : Text(AppResources.LatencyFormat, milliseconds);
         }
 
         /// <summary>
-        /// The name of a radio band.
+        /// Returns the name of a radio band.
         /// </summary>
         /// <param name="band">The band.</param>
         /// <returns>For example "5 GHz", or null when unknown.</returns>
@@ -183,7 +185,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The marketing name of a Wi-Fi standard, which is what people recognise.
+        /// Returns the marketing name of a Wi-Fi standard.
         /// </summary>
         /// <param name="standard">The standard.</param>
         /// <returns>For example "Wi-Fi 6 (802.11ax)", or null when unknown.</returns>
@@ -202,7 +204,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// A short name for a Wi-Fi standard, for tiles where the full name does not fit.
+        /// Returns the short name of a Wi-Fi standard.
         /// </summary>
         /// <param name="standard">The standard.</param>
         /// <returns>For example "Wi-Fi 6", or null when unknown.</returns>
@@ -221,7 +223,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The name of a connection type.
+        /// Returns the name of a connection type.
         /// </summary>
         /// <param name="type">The transport.</param>
         /// <returns>Wi-Fi, Ethernet, Mobile data or Unknown.</returns>
@@ -248,8 +250,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// A count of overlapping networks in words: "no overlapping networks", "1 overlapping
-        /// network", "3 overlapping networks".
+        /// Formats a count of overlapping networks.
         /// </summary>
         /// <param name="count">How many.</param>
         /// <returns>The phrase.</returns>
@@ -264,8 +265,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Shortens a registered company name to what people call their provider:
-        /// "WorldLink Communications Pvt. Ltd." becomes "WorldLink Communications".
+        /// Removes legal suffixes from a provider's company name.
         /// </summary>
         /// <param name="organization">The name from the address registry.</param>
         /// <returns>The short name, or null.</returns>
@@ -282,7 +282,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Runs the formatting rules against known cases. Called at startup in Debug builds.
+        /// Checks the formatting rules against known cases in Debug builds.
         /// </summary>
         [Conditional("DEBUG")]
         public static void SelfCheck()
@@ -296,7 +296,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Legal endings of company names, with the punctuation before them.
+        /// Matches legal suffixes of company names.
         /// </summary>
         /// <returns>The compiled pattern.</returns>
         [GeneratedRegex(@"[,\s]+(pvt\.?\s*ltd\.?|private limited|pty\.?\s*ltd\.?|ltd\.?|limited|llc|inc\.?|corp\.?|corporation|gmbh|ag|s\.?a\.?|b\.?v\.?|plc)$", RegexOptions.IgnoreCase)]

@@ -4,7 +4,7 @@ using System.Windows.Input;
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// Titled cards of label and value rows, shared by the network and device details screens.
+    /// Titled cards of label and value rows.
     /// </summary>
     public partial class DetailSectionsView : ContentView
     {

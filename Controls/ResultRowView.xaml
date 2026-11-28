@@ -6,10 +6,7 @@
     xmlns:models="clr-namespace:PingMyNetwork.Models"
     x:DataType="models:ResultRow">
 
-    <!--
-        One result line. Padding instead of item spacing: spacing in a list layout stutters while
-        scrolling on Android.
-    -->
+    <!--  Padding, not item spacing: item spacing stutters while scrolling on Android.  -->
     <Grid
         Padding="16,10"
         ColumnDefinitions="Auto,*,Auto"

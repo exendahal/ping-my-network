@@ -3,9 +3,9 @@ using PingMyNetwork.Helper.Enums;
 namespace PingMyNetwork.Models
 {
     /// <summary>
-    /// One finding about the user's own Wi-Fi, with what to do about it.
+    /// A Wi-Fi finding with an optional action.
     /// </summary>
-    /// <param name="Level">How serious it is, which picks its colour.</param>
+    /// <param name="Level">How serious it is.</param>
     /// <param name="Icon">Icon glyph.</param>
     /// <param name="Title">The finding in a few words.</param>
     /// <param name="Body">One or two sentences of explanation.</param>
@@ -42,8 +42,7 @@ namespace PingMyNetwork.Models
         #region Properties
 
         /// <summary>
-        /// Strength for ranking. dBm keeps telling spots apart where the percentage has already
-        /// reached 100 (anywhere within a few metres of the router).
+        /// Strength for ranking, preferring dBm since the percentage saturates at 100.
         /// </summary>
         public double Strength => RssiDbm ?? ((Percent / 2.0) - 100);
 

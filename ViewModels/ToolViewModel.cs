@@ -6,8 +6,7 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.ViewModels
 {
     /// <summary>
-    /// What every tool shares: one button that starts the tool and stops it while it runs, an error
-    /// line, and cancelling whatever is running when the screen closes.
+    /// Base for tools: a start/stop button, an error line and cancellation on close.
     /// </summary>
     public abstract partial class ToolViewModel : ObservableObject
     {
@@ -53,8 +52,7 @@ namespace PingMyNetwork.ViewModels
         #region Methods
 
         /// <summary>
-        /// Cancels a run in progress. The button reads "Start" again straight away, even if the
-        /// platform takes a moment to abandon an in-flight request. Called when the screen closes.
+        /// Cancels a run in progress.
         /// </summary>
         public void Stop()
         {
@@ -64,8 +62,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Runs the tool, or stops it when it is already running. Concurrent so the same button can
-        /// stop the run it started; a toolkit async command otherwise disables itself while running.
+        /// Runs the tool, or stops it when running; concurrent so the same button can stop it.
         /// </summary>
         /// <returns>A task that completes when the run ends.</returns>
         [RelayCommand(AllowConcurrentExecutions = true)]
@@ -89,16 +86,16 @@ namespace PingMyNetwork.ViewModels
             }
             catch (OperationCanceledException)
             {
-                // Stopped by the user or by leaving the screen; what was found so far stays.
+                // Stopped; partial results stay.
             }
             catch (Exception ex)
             {
-                // A tool failing must never take the app down with it; say why and stay usable.
+                // A failing tool must not crash the app.
                 ErrorText = string.IsNullOrWhiteSpace(ex.Message) ? AppResources.ToolFailed : ex.Message;
             }
             finally
             {
-                // A run stopped early may finish after a new one started; it must not end that one.
+                // A stopped run may finish after a new one started.
                 if (_Cancel == cancel)
                 {
                     _Cancel = null;
@@ -110,7 +107,7 @@ namespace PingMyNetwork.ViewModels
         /// <summary>
         /// Does the tool's work.
         /// </summary>
-        /// <param name="token">Cancelled when the user stops the tool or leaves.</param>
+        /// <param name="token">Cancelled on stop or when the screen closes.</param>
         /// <returns>A task that completes when the work is done.</returns>
         protected abstract Task RunCoreAsync(CancellationToken token);
 

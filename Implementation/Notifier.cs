@@ -3,18 +3,17 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.Implementation
 {
     /// <summary>
-    /// Posts local notifications with each platform's own API; no notification library needed.
+    /// Posts local notifications using each platform's API.
     /// </summary>
     /// <remarks>
-    /// ponytail: Android and iOS / Mac only. An unpackaged Windows app has no notification identity
-    /// without the Windows App SDK's AppNotificationManager setup, so Settings hides alerts there.
+    /// Android, iOS and Mac only; unpackaged Windows apps have no notification identity.
     /// </remarks>
     public static class Notifier
     {
         #region Variables
 
         /// <summary>
-        /// Android channel for new-device alerts; users can mute it on its own in system settings.
+        /// Android channel for new-device alerts.
         /// </summary>
         private const string CHANNEL_ID = "new-devices";
 
@@ -53,8 +52,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Asks for permission to post notifications. When the system will not ask again, opens the
-        /// app's settings page instead.
+        /// Requests notification permission, or opens app settings if the system won't ask.
         /// </summary>
         /// <returns>True once allowed.</returns>
         public static async Task<bool> RequestPermissionAsync()
@@ -88,9 +86,9 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Shows one notification. Tapping it opens the app.
+        /// Shows a notification that opens the app when tapped.
         /// </summary>
-        /// <param name="id">Identifies the notification; the same id replaces an earlier one.</param>
+        /// <param name="id">The notification id; reusing it replaces the earlier one.</param>
         /// <param name="title">The heading.</param>
         /// <param name="body">The text.</param>
         public static void Show(int id, string title, string body)

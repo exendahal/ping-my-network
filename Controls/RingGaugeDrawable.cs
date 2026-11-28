@@ -4,29 +4,19 @@ using PingMyNetwork.Models;
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// A value gauge whose sweep, colour and knob position all come from the value it shows.
+    /// Draws a 270 degree value gauge with a knob at the value.
     /// </summary>
-    /// <remarks>
-    /// Copied from sill_app's air quality ring: a 270 degree arc with the gap at the bottom, and a
-    /// ring-shaped knob riding the end of the filled section. Two arcs and a knob per frame sit
-    /// well inside the 16 ms budget.
-    ///
-    /// Text is deliberately not drawn here. It lives as real labels on top, so it stays available
-    /// to the screen reader and scales with dynamic type.
-    /// </remarks>
     public sealed class RingGaugeDrawable : IDrawable
     {
         #region Variables
 
         /// <summary>
-        /// Where the arc starts, in degrees counterclockwise from three o'clock. 225 puts the
-        /// opening symmetrically at the bottom.
+        /// Arc start angle, in degrees counterclockwise from three o'clock.
         /// </summary>
         private const float START_ANGLE = 225f;
 
         /// <summary>
-        /// How far the arc sweeps clockwise, leaving a 90 degree gap at the bottom. A full circle
-        /// would make "empty" and "full" meet, which reads as ambiguous on a value gauge.
+        /// Arc sweep in degrees, leaving a 90 degree gap at the bottom.
         /// </summary>
         private const float SWEEP_DEGREES = 270f;
 
@@ -50,7 +40,7 @@ namespace PingMyNetwork.Controls
         public float Fraction { get; set; }
 
         /// <summary>
-        /// The status colour, cross-faded by the page rather than snapped.
+        /// The arc colour.
         /// </summary>
         public Color ArcColor { get; set; } = Colors.Gray;
 
@@ -60,7 +50,7 @@ namespace PingMyNetwork.Controls
         public Color TrackColor { get; set; } = Colors.LightGray;
 
         /// <summary>
-        /// Fill colour inside the knob, which is the page surface so the knob reads as a hole.
+        /// Fill colour inside the knob.
         /// </summary>
         public Color KnobFill { get; set; } = Colors.White;
 
@@ -75,7 +65,7 @@ namespace PingMyNetwork.Controls
         public bool ShowKnob { get; set; } = true;
 
         /// <summary>
-        /// Labelled marks drawn just inside the arc, turning the ring into a meter. Empty for none.
+        /// Labelled marks drawn inside the arc.
         /// </summary>
         public IReadOnlyList<GaugeTick> Ticks { get; set; } = [];
 

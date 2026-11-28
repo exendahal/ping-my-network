@@ -5,8 +5,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// One device, pushed on top of Devices on narrow windows. Wide windows show the same view in a
-    /// pane beside the list instead.
+    /// Details of one device, used on narrow windows.
     /// </summary>
     public partial class DeviceDetailsPage : ContentPage, IQueryAttributable
     {
@@ -71,8 +70,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Hands over to the list's pane when the window becomes wide enough for one, so the same
-        /// device stays open: no state is lost on resize.
+        /// Hands the device over to the list's pane when the window becomes wide.
         /// </summary>
         /// <param name="sender">The page.</param>
         /// <param name="e">Unused.</param>

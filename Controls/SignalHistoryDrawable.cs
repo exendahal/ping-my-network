@@ -1,12 +1,8 @@
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// The last minute or so of signal readings during a signal walk, as a line with a soft fill.
+    /// Draws recent signal readings as a filled line.
     /// </summary>
-    /// <remarks>
-    /// Readings are added and the view redrawn; points are never animated one by one, which keeps a
-    /// live chart inside the frame budget.
-    /// </remarks>
     public sealed class SignalHistoryDrawable : IDrawable
     {
         #region Variables
@@ -17,7 +13,7 @@ namespace PingMyNetwork.Controls
         public const int CAPACITY = 60;
 
         /// <summary>
-        /// Signal below this is weak; drawn as a dashed line for reference.
+        /// Weak-signal threshold, drawn as a dashed reference line.
         /// </summary>
         private const float WEAK_PERCENT = 40f;
 
@@ -68,7 +64,7 @@ namespace PingMyNetwork.Controls
 
             if (Samples.Count > 1)
             {
-                // Readings fill the chart from the right, so the newest is always at the edge.
+                // Align readings to the right edge.
                 float step = dirtyRect.Width / (CAPACITY - 1);
                 float startX = dirtyRect.Right - (step * (Samples.Count - 1));
                 PathF line = new();
@@ -109,7 +105,7 @@ namespace PingMyNetwork.Controls
         }
 
         /// <summary>
-        /// Where a percentage sits vertically, with a little room top and bottom.
+        /// Y coordinate for a percentage.
         /// </summary>
         /// <param name="bounds">The area.</param>
         /// <param name="percent">The reading.</param>

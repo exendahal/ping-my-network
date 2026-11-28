@@ -3,15 +3,14 @@ using System.Diagnostics;
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// Reads the port list typed into the port check, such as "22, 80, 8000-8100".
+    /// Parses a port list such as "22, 80, 8000-8100".
     /// </summary>
     public static class PortList
     {
         #region Variables
 
         /// <summary>
-        /// The most ports one check will try; a whole 65,535 range would take minutes and look
-        /// like an attack to the device being checked.
+        /// The maximum number of ports in one check.
         /// </summary>
         public const int MAX_PORTS = 1024;
 
@@ -20,7 +19,7 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// The ports in a comma- or space-separated list of ports and ranges.
+        /// Parses a comma- or space-separated list of ports and ranges.
         /// </summary>
         /// <param name="text">The list.</param>
         /// <returns>The distinct ports in order, or null when an entry is not a port or range, or the list is empty or too long.</returns>
@@ -67,7 +66,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Checks the parser. Called at startup in Debug.
+        /// Checks the parser in Debug builds.
         /// </summary>
         [Conditional("DEBUG")]
         public static void SelfCheck()

@@ -3,7 +3,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// Every value about the current network, pushed on top of Home.
+    /// Shows every value about the current network.
     /// </summary>
     public partial class NetworkDetailsPage : ContentPage
     {

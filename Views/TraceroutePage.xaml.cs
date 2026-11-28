@@ -3,7 +3,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// Traceroute: the route to a host, hop by hop.
+    /// Traceroute tool page.
     /// </summary>
     public partial class TraceroutePage : ToolPage
     {

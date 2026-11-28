@@ -4,12 +4,10 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// Whether the app may read the Wi-Fi name, and the system page that fixes it when not.
+    /// Checks and requests the location access needed to read the Wi-Fi name.
     /// </summary>
     /// <remarks>
-    /// Android, iOS and Windows only share the Wi-Fi name and nearby networks with apps that have
-    /// location access. On Android and iOS, location services (GPS) must also be switched on,
-    /// even with the permission granted.
+    /// Android and iOS also need location services switched on, even with the permission granted.
     /// </remarks>
     public static class LocationAccess
     {
@@ -19,8 +17,7 @@ namespace PingMyNetwork.Helper.Utilities
 
 #if WINDOWS
         /// <summary>
-        /// Windows only: whether Wi-Fi access was allowed at the last check, so focus changes that
-        /// change nothing raise nothing.
+        /// Whether Wi-Fi access was allowed at the last check.
         /// </summary>
         private static bool? _WasAllowed;
 #endif
@@ -30,8 +27,7 @@ namespace PingMyNetwork.Helper.Utilities
         #region Events
 
         /// <summary>
-        /// Raised, on any thread, when location services or the app's location access change, so
-        /// screens update without a manual refresh.
+        /// Raised on any thread when location services or location access change.
         /// </summary>
         public static event EventHandler? Changed;
 
@@ -40,11 +36,11 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// Starts listening for location changes. Android reports the location switch as it flips;
-        /// Windows has no such event, so access is checked again whenever the window comes back to
-        /// the front, typically from the Settings app. iOS sends the user to Settings, and the
-        /// app's resume already refreshes everything.
+        /// Starts listening for location changes.
         /// </summary>
+        /// <remarks>
+        /// Windows has no change event, so access is rechecked when the window is activated.
+        /// </remarks>
         /// <param name="window">The app's window.</param>
         public static void Watch(Window window)
         {
@@ -84,7 +80,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Finds out what, if anything, keeps the Wi-Fi name hidden.
+        /// Returns what prevents reading the Wi-Fi name.
         /// </summary>
         /// <returns>The problem, or None.</returns>
         public static async Task<LocationProblem> CheckAsync()
@@ -94,7 +90,7 @@ namespace PingMyNetwork.Helper.Utilities
                 return LocationProblem.None;
             }
 
-            // Windows desktop apps have no runtime prompt; the privacy page is the only switch.
+            // Windows desktop apps have no runtime prompt.
             if (OperatingSystem.IsWindows())
             {
                 return LocationProblem.PermissionMissing;
@@ -111,7 +107,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Whether location services (GPS) are switched on for the whole device.
+        /// Whether device location services are switched on.
         /// </summary>
         /// <returns>True when on, or on platforms without such a switch.</returns>
         public static bool IsServiceOn()
@@ -136,7 +132,7 @@ namespace PingMyNetwork.Helper.Utilities
         /// <summary>
         /// Opens the system page where location services are switched on.
         /// </summary>
-        /// <returns>A task that completes once handed over.</returns>
+        /// <returns>A task that completes once the page is opened.</returns>
         public static async Task OpenServiceSettingsAsync()
         {
 #if ANDROID
@@ -148,16 +144,14 @@ namespace PingMyNetwork.Helper.Utilities
 #elif WINDOWS
             await Launcher.Default.OpenAsync(PlatformLinks.WindowsLocationSettings);
 #else
-            // iOS does not let apps open the Location Services page itself; the app's own page is
-            // the closest, one level away.
+            // iOS cannot open the Location Services page directly.
             AppInfo.Current.ShowSettingsUI();
             await Task.CompletedTask;
 #endif
         }
 
         /// <summary>
-        /// Asks for location access. When the system will not ask again (the user said "Don't ask
-        /// again"), opens the app's settings page instead.
+        /// Requests location access, opening app settings when the prompt is blocked.
         /// </summary>
         /// <returns>True once granted.</returns>
         public static async Task<bool> RequestAsync()
@@ -184,9 +178,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Asks for location "all the time" (Android 10+), so the background check can read the
-        /// Wi-Fi name. Explains why first, as Google Play requires; on Android 11+ the system then
-        /// opens the app's location settings page.
+        /// Requests background location access on Android 10+, after an explanation Google Play requires.
         /// </summary>
         /// <returns>True once granted, or where it is not needed.</returns>
         public static async Task<bool> RequestBackgroundAsync()
@@ -218,12 +210,12 @@ namespace PingMyNetwork.Helper.Utilities
 
 #if ANDROID
         /// <summary>
-        /// Hears the location switch flip, from the quick settings panel or the Settings app.
+        /// Receives location mode changes.
         /// </summary>
         private sealed class ModeReceiver : Android.Content.BroadcastReceiver
         {
             /// <summary>
-            /// Passes the change on.
+            /// Raises <see cref="Changed"/>.
             /// </summary>
             /// <param name="context">Unused.</param>
             /// <param name="intent">Unused.</param>

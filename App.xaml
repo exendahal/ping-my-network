@@ -6,7 +6,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!--  Styles.xaml is added in App's constructor, after the accent is settled.  -->
+                <!--  Styles.xaml is added in App's constructor, after the accent is set.  -->
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

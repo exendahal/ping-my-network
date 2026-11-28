@@ -8,8 +8,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// The Wi-Fi analyzer. Code-behind holds view concerns only: drawing the charts, the chart's
-    /// entrance, and which sections show at the window's width.
+    /// The Wi-Fi analyzer page.
     /// </summary>
     public partial class WifiPage : ContentPage
     {
@@ -18,12 +17,12 @@ namespace PingMyNetwork.Views
         private const string CHART_ANIMATION = "ChartGrow";
 
         /// <summary>
-        /// The chart's entrance: curves grow from the axis.
+        /// Entrance animation for the chart.
         /// </summary>
         private const uint CHART_GROW_MS = 400;
 
         /// <summary>
-        /// Space under the content on narrow windows, so the last item clears the floating tab bar.
+        /// Bottom space on narrow windows for the floating tab bar.
         /// </summary>
         private const double TAB_BAR_CLEARANCE = 112;
 
@@ -77,20 +76,19 @@ namespace PingMyNetwork.Views
         {
             base.OnAppearing();
 
-            // Subscribed per appearance, not in the constructor: the view model outlives the page,
-            // and a second page instance must not leave a stale handler behind.
+            // Subscribed here, not in the constructor, because the view model outlives the page.
             _IsShowing = true;
             _ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
             _ViewModel.PropertyChanged += OnViewModelPropertyChanged;
 
-            // The chart's entrance and the scan wait for the slide, so neither costs it frames.
+            // Wait for the slide-in transition so it does not drop frames.
             await AppShell.WhenSettledAsync();
 
             if (_IsShowing)
             {
                 UpdateChart();
 
-                // async void: a scan that throws must not take the app down with it.
+                // Async void, so catch here or a failed scan crashes the app.
                 try
                 {
                     await _ViewModel.AppearAsync();
@@ -152,7 +150,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Hands the chart its data, and grows the curves in the first time a band is shown.
+        /// Hands the chart its data and animates a band's first appearance.
         /// </summary>
         private void UpdateChart()
         {
@@ -173,7 +171,7 @@ namespace PingMyNetwork.Views
                 return;
             }
 
-            // Only a band's first appearance animates; live updates just redraw.
+            // Only a band's first appearance animates.
             _GrownBand = _ViewModel.ChartBand;
             this.AbortAnimation(CHART_ANIMATION);
 
@@ -209,8 +207,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Lays the page out for the window's width: one section at a time on narrow windows, all
-        /// four as a two-column dashboard on wide ones.
+        /// Lays the page out for the window's width.
         /// </summary>
         private void ApplyLayout()
         {
@@ -218,7 +215,7 @@ namespace PingMyNetwork.Views
             bool isWide = LayoutWidthUtility.From(windowWidth) >= LayoutWidth.Expanded;
             Thickness padding = LayoutWidthUtility.PagePadding(windowWidth);
 
-            // The lists scroll to the bottom edge; their last item leaves room for the tab bar.
+            // The last list item leaves room for the tab bar.
             PageGrid.Padding = new Thickness(padding.Left, padding.Top, padding.Right, 0);
             double clearance = LayoutWidthUtility.From(windowWidth) == LayoutWidth.Compact ? TAB_BAR_CLEARANCE : padding.Bottom;
             LeftStack.Padding = new Thickness(0, 0, 0, clearance);
@@ -240,7 +237,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Shows every section on wide windows, or the chosen one on narrow ones, and marks its chip.
+        /// Shows the sections for the current width and marks the active chip.
         /// </summary>
         private void ApplySections()
         {
@@ -257,7 +254,7 @@ namespace PingMyNetwork.Views
             LeftScroll.IsVisible = InsightsView.IsVisible || WalkView.IsVisible || ChannelsView.IsVisible;
             RightGrid.IsVisible = NetworksView.IsVisible;
 
-            // Narrow: the chip already names the section, so the heading would repeat it.
+            // Narrow: the chip already names the section.
             InsightsHeading.IsVisible = isWide;
             WalkHeading.IsVisible = isWide;
             ChannelsHeading.IsVisible = isWide;

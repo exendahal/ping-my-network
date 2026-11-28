@@ -13,8 +13,7 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// Works out the subnet from text such as "192.168.1.10/24" or "192.168.1.10 255.255.255.0".
-        /// An address on its own is read as /24, the size almost every home network uses.
+        /// Calculates a subnet from text such as "192.168.1.10/24", defaulting to /24.
         /// </summary>
         /// <param name="text">The address, with an optional prefix length or mask.</param>
         /// <returns>The subnet, or null when the text is not a valid IPv4 address and mask.</returns>
@@ -46,7 +45,7 @@ namespace PingMyNetwork.Helper.Utilities
             uint network = address & maskBits;
             uint broadcast = network | ~maskBits;
 
-            // A /31 is a point-to-point link where both addresses are usable (RFC 3021); a /32 is one host.
+            // /31 and /32 have no reserved addresses (RFC 3021).
             bool hasReservedEnds = prefix < 31;
             uint first = hasReservedEnds ? network + 1 : network;
             uint last = hasReservedEnds ? broadcast - 1 : broadcast;
@@ -75,7 +74,7 @@ namespace PingMyNetwork.Helper.Utilities
         {
             value = 0;
 
-            // IPAddress.TryParse also accepts "10" or "10.1" as shorthand, which reads as a typo here.
+            // IPAddress.TryParse accepts shorthand such as "10.1".
             if ((text.Count(c => c == '.') != 3)
                 || !IPAddress.TryParse(text, out IPAddress? address)
                 || (address.AddressFamily != AddressFamily.InterNetwork))
@@ -90,7 +89,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The prefix length of a subnet mask.
+        /// Gets the prefix length of a subnet mask.
         /// </summary>
         /// <param name="mask">The mask as a number.</param>
         /// <param name="prefix">Its prefix length.</param>
@@ -127,7 +126,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Checks the arithmetic on the cases that usually go wrong. Called at startup in Debug.
+        /// Checks the arithmetic in Debug builds.
         /// </summary>
         [Conditional("DEBUG")]
         public static void SelfCheck()

@@ -4,14 +4,14 @@ using PingMyNetwork.Helper.Utilities;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// The Tools destination: every tool as a card, grouped, opening its own screen.
+    /// Lists every tool as a card.
     /// </summary>
     public partial class ToolsPage : ContentPage
     {
         #region Variables
 
         /// <summary>
-        /// Space under the content on narrow windows, so the last card clears the floating tab bar.
+        /// Bottom space on narrow windows for the floating tab bar.
         /// </summary>
         private const double TAB_BAR_CLEARANCE = 112;
 
@@ -77,8 +77,7 @@ namespace PingMyNetwork.Views
                 ? new Thickness(padding.Left, padding.Top, padding.Right, TAB_BAR_CLEARANCE)
                 : padding;
 
-            // The scroll view measures with unlimited width on Windows; a definite width lets the
-            // descriptions wrap inside their rows.
+            // Windows measures the scroll view with unlimited width; a fixed width lets text wrap.
             PageGrid.WidthRequest = Math.Min(Width, PageGrid.MaximumWidthRequest);
 
             if (width == _AppliedWidth)

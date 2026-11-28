@@ -1,16 +1,8 @@
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// Placeholder blocks with a highlight sweeping across them, drawn while real content loads.
+    /// Draws placeholder blocks with a sweeping highlight.
     /// </summary>
-    /// <remarks>
-    /// The blocks are given in normalised coordinates so one drawable serves tiles of any size,
-    /// and the sweep gradient is built across the whole canvas rather than per block. That keeps
-    /// the highlight travelling as one continuous band over a group of blocks, the way a real
-    /// skeleton reads, instead of each block shimmering on its own.
-    ///
-    /// Nothing is allocated per frame except the paint, which the gradient needs.
-    /// </remarks>
     public sealed class SkeletonDrawable : IDrawable
     {
         #region Variables
@@ -30,13 +22,12 @@ namespace PingMyNetwork.Controls
         #region Properties
 
         /// <summary>
-        /// Blocks to draw, in normalised coordinates where 0,0 is the top left of the canvas and
-        /// 1,1 the bottom right.
+        /// Blocks to draw, in normalised 0 to 1 coordinates.
         /// </summary>
         public IReadOnlyList<RectF> Blocks { get; set; } = [];
 
         /// <summary>
-        /// Where the highlight currently sits, from just off the left to just off the right.
+        /// Current highlight position.
         /// </summary>
         public float Progress { get; set; }
 
@@ -51,7 +42,7 @@ namespace PingMyNetwork.Controls
         public Color HighlightColor { get; set; } = Colors.LightGray;
 
         /// <summary>
-        /// Whether the highlight is drawn at all. Reduce-motion leaves flat blocks instead.
+        /// Whether the highlight is drawn.
         /// </summary>
         public bool ShowHighlight { get; set; } = true;
 

@@ -5,14 +5,10 @@ using PingMyNetwork.Models;
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// The ring gauge with sill_app's animation: the arc sweeps to each new value while its colour
-    /// cross-fades to the new status level, as one motion, so crossing a level never snaps.
+    /// Ring gauge that animates its arc and colour to each new value.
     /// </summary>
     /// <remarks>
-    /// Built in code: one GraphicsView and an animation. Reduced motion swaps the sweep for a short
-    /// cross-fade. Values arriving faster than the sweep (several bindings changing at once) are
-    /// coalesced into one animation per dispatcher pass, so the sweep is never restarted from its
-    /// own target.
+    /// Values that change together are coalesced into one animation per dispatcher pass.
     /// </remarks>
     public sealed class RingGaugeView : ContentView
     {
@@ -121,7 +117,7 @@ namespace PingMyNetwork.Controls
         }
 
         /// <summary>
-        /// Labelled scale marks, which make the ring a meter.
+        /// Labelled scale marks.
         /// </summary>
         public IReadOnlyList<GaugeTick> Ticks
         {

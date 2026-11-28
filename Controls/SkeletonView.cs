@@ -3,15 +3,8 @@ using PingMyNetwork.Helper.Utilities;
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// A skeleton placeholder that shimmers while real content loads.
+    /// A shimmering placeholder shown while content loads.
     /// </summary>
-    /// <remarks>
-    /// Built in code rather than XAML because it is one child and a loop; a markup file would add
-    /// a second place to look for no benefit.
-    ///
-    /// The sweep runs only while the view is actually visible, so a skeleton left behind on a page
-    /// the user navigated away from cannot keep a 60 fps animation alive in the background.
-    /// </remarks>
     public sealed class SkeletonView : ContentView
     {
         #region Variables
@@ -38,7 +31,7 @@ namespace PingMyNetwork.Controls
         ];
 
         /// <summary>
-        /// The Home hero card: the gauge on the left, the name, status and a sentence on the right.
+        /// Blocks laid out like the Home hero card.
         /// </summary>
         public static readonly IReadOnlyList<RectF> HERO =
         [
@@ -50,7 +43,7 @@ namespace PingMyNetwork.Controls
         ];
 
         /// <summary>
-        /// A device row: icon, name over address, and a tag at the end.
+        /// Blocks laid out like a device row.
         /// </summary>
         public static readonly IReadOnlyList<RectF> DEVICE_ROW =
         [
@@ -61,7 +54,7 @@ namespace PingMyNetwork.Controls
         ];
 
         /// <summary>
-        /// An insight card: icon circle, title, and two lines of explanation.
+        /// Blocks laid out like an insight card.
         /// </summary>
         public static readonly IReadOnlyList<RectF> INSIGHT =
         [
@@ -72,7 +65,7 @@ namespace PingMyNetwork.Controls
         ];
 
         /// <summary>
-        /// A single block filling the canvas, for a chart area.
+        /// A single block for a chart area.
         /// </summary>
         public static readonly IReadOnlyList<RectF> BLOCK =
         [
@@ -102,8 +95,7 @@ namespace PingMyNetwork.Controls
 
             PropertyChanged += OnSelfPropertyChanged;
 
-            // A skeleton visible from the start never sees IsVisible change, so it starts when it
-            // reaches the screen; one left on a page the user moved away from stops there too.
+            // IsVisible never changes for a skeleton shown from the start, so also follow load and unload.
             Loaded += (_, _) => Sync();
             Unloaded += (_, _) => Stop();
 
@@ -179,8 +171,7 @@ namespace PingMyNetwork.Controls
                 return;
             }
 
-            // Reduce motion: flat blocks still communicate "content is coming", without the
-            // looping highlight.
+            // Reduce motion: flat blocks, no highlight.
             if (MotionSettings.PrefersReducedMotion)
             {
                 _Drawable.ShowHighlight = false;

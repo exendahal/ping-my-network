@@ -4,11 +4,10 @@ using PingMyNetwork.Implementation;
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// The four-destination tab bar along the bottom of narrow windows.
+    /// Bottom tab bar for narrow windows.
     /// </summary>
     /// <remarks>
-    /// Declared once in the shell rather than on each page, so switching tabs never rebuilds it.
-    /// This is sill_app's fix for tab-switch flicker.
+    /// Lives in the shell, not on each page, to avoid flicker on tab switches.
     /// </remarks>
     public partial class BottomTabBar : ContentView
     {
@@ -75,7 +74,7 @@ namespace PingMyNetwork.Controls
         #region Events
 
         /// <summary>
-        /// Raised with the route of a tab the user picked, other than the one already showing.
+        /// Raised with the route of a newly picked tab.
         /// </summary>
         public event EventHandler<string>? RouteRequested;
 

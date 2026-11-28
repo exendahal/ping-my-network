@@ -8,20 +8,13 @@
     xmlns:res="clr-namespace:PingMyNetwork.Resources.Strings"
     x:Name="Root">
 
-    <!--
-        Titled cards of label and value rows, tap a row to copy its value. A handful of short,
-        bounded sections, so a bindable layout rather than a virtualised list.
-    -->
     <VerticalStackLayout x:Name="SectionList">
         <BindableLayout.ItemTemplate>
             <DataTemplate x:DataType="models:DetailSection">
                 <VerticalStackLayout>
                     <Label Style="{StaticResource SectionHeader}" Text="{Binding Title}" />
 
-                    <!--
-                        Rows sit on the outline colour with 1 unit between them, so the hairlines
-                        appear only between rows, never doubled at the edges.
-                    -->
+                    <!--  Hairlines are the outline colour showing through the 1-unit spacing between rows.  -->
                     <Border Style="{StaticResource GroupCard}">
                         <VerticalStackLayout
                             BackgroundColor="{AppThemeBinding Light={StaticResource OutlineLight},
@@ -30,10 +23,6 @@
                             Spacing="1">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="models:DetailRow">
-                                    <!--
-                                        Title above value: long values (IPv6, MAC, dates) then never
-                                        squeeze the title onto two lines on a phone.
-                                    -->
                                     <Grid
                                         Padding="16,10"
                                         ColumnDefinitions="*,Auto"

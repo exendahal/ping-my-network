@@ -4,17 +4,14 @@ namespace PingMyNetwork.Implementation
     /// Checks the network for new devices while the app is closed.
     /// </summary>
     /// <remarks>
-    /// Android only, through the system's own JobScheduler (no WorkManager dependency, which would
-    /// raise the minimum Android version): about every 15 minutes, the OS minimum, and only on
-    /// unmetered Wi-Fi. Doze can delay it. iOS has no dependable background time for a network
-    /// scan, so it checks when the app opens instead.
+    /// Android only, every 15 minutes on unmetered Wi-Fi.
     /// </remarks>
     public static class BackgroundCheck
     {
         #region Variables
 
         /// <summary>
-        /// Identifies the job, so turning alerts on twice never schedules two.
+        /// The scheduled job's id.
         /// </summary>
         private const int JOB_ID = 4201;
 
@@ -59,12 +56,10 @@ namespace PingMyNetwork.Implementation
 
 #if ANDROID
     /// <summary>
-    /// One background check: reads the connection, then runs a normal device scan, which
-    /// announces anything new through DeviceAlerts.
+    /// Runs one background device scan.
     /// </summary>
     /// <remarks>
-    /// ponytail: not persisted across reboots (that needs RECEIVE_BOOT_COMPLETED); the job is
-    /// scheduled again whenever the app opens with alerts on.
+    /// Not persisted across reboots; the app reschedules it on launch.
     /// </remarks>
     [Android.App.Service(Name = "com.pingmynetwork.DeviceCheckJob", Permission = "android.permission.BIND_JOB_SERVICE", Exported = true)]
     public sealed class DeviceCheckJob : Android.App.Job.JobService
@@ -84,7 +79,7 @@ namespace PingMyNetwork.Implementation
         /// Starts the check off the main thread.
         /// </summary>
         /// <param name="params">The job's parameters.</param>
-        /// <returns>True: the work continues after this returns.</returns>
+        /// <returns>True, as the work continues in the background.</returns>
         public override bool OnStartJob(Android.App.Job.JobParameters? @params)
         {
             _ = Task.Run(async () =>
@@ -95,7 +90,6 @@ namespace PingMyNetwork.Implementation
                 }
                 catch (Exception ex)
                 {
-                    // Nothing awaits this task, so say why the check failed rather than lose it.
                     Android.Util.Log.Error("PingMyNetwork", $"Background check failed: {ex}");
                 }
                 finally
@@ -108,10 +102,10 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// The system stopped the job early; the next run checks again.
+        /// Handles the system stopping the job early.
         /// </summary>
         /// <param name="params">The job's parameters.</param>
-        /// <returns>False: no need to reschedule, the job is periodic.</returns>
+        /// <returns>False, as the job is periodic.</returns>
         public override bool OnStopJob(Android.App.Job.JobParameters? @params)
         {
             return false;
@@ -120,19 +114,18 @@ namespace PingMyNetwork.Implementation
         /// <summary>
         /// Reads the connection and scans it, within the time limit.
         /// </summary>
-        /// <returns>A task that completes once done or out of time.</returns>
+        /// <returns>A task that completes when done or timed out.</returns>
         private static async Task CheckAsync()
         {
             IServiceProvider? services = IPlatformApplication.Current?.Services;
 
-            // UseMauiWifiManager hands the Wi-Fi library a context only when an activity starts;
-            // a check that starts the app in the background has none.
+            // Workaround: the Wi-Fi library gets no context without an activity; remove once WifiManager.Maui PR #144 ships.
             if (Platform.CurrentActivity is null)
             {
                 MauiWifiManager.WifiNetworkService.Init(Platform.AppContext);
             }
 
-            // Resolving the alerts subscribes them to the scan's new-device reports.
+            // Resolving DeviceAlerts subscribes it to new-device reports.
             if ((services?.GetService(typeof(NetworkMonitor)) is not NetworkMonitor monitor)
                 || (services.GetService(typeof(DeviceManager)) is not DeviceManager manager)
                 || (services.GetService(typeof(DeviceAlerts)) is null))
@@ -142,8 +135,7 @@ namespace PingMyNetwork.Implementation
 
             await monitor.RefreshNowAsync();
 
-            // Without the Wi-Fi name the network can't be told apart from a new one: a scan would
-            // file it as one, and a first scan never alerts.
+            // Without the SSID the network can't be matched to a saved one.
             if (!monitor.Current.IsConnected || (monitor.Current.Ssid is null))
             {
                 return;

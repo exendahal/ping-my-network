@@ -6,27 +6,26 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// What to call a device, which icon it gets, and a best guess at what kind of device it is.
+    /// Works out a device's display name, icon and kind.
     /// </summary>
     public static class DeviceDescriber
     {
         #region Variables
 
         /// <summary>
-        /// Suffixes routers append to host names, which add nothing for the reader.
+        /// Local domain suffixes routers append to host names.
         /// </summary>
         private static readonly string[] LOCAL_SUFFIXES = [".lan", ".local", ".home", ".localdomain", ".home.arpa"];
 
         /// <summary>
-        /// Marks a web page title as an error or placeholder page rather than a name. Status codes
-        /// only count as whole words, so a model such as "EX5400" is kept.
+        /// Matches web page titles of error or placeholder pages.
         /// </summary>
         private static readonly System.Text.RegularExpressions.Regex ERROR_TITLE = new(
             @"\b(error|not found|unauthori[sz]ed|forbidden|bad request|unavailable|moved|redirect|index of|it works|welcome to nginx|default page|access denied|(400|401|403|404|500|502|503))\b",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
 
         /// <summary>
-        /// Words in a name or model that give the kind of device away, checked in order.
+        /// Name and model keywords that identify a device kind, checked in order.
         /// </summary>
         private static readonly (string Word, DeviceKind Type)[] NAME_HINTS =
         [
@@ -45,7 +44,7 @@ namespace PingMyNetwork.Helper.Utilities
             ("-pc", DeviceKind.Computer),
             ("thinkpad", DeviceKind.Computer),
 
-            // MSI desktop boards ("MS-7817"), which Linux puts in its default host name.
+            // MSI desktop boards, used in Linux default host names.
             ("ms-7", DeviceKind.Computer),
             ("tv", DeviceKind.Tv),
             ("chromecast", DeviceKind.Tv),
@@ -72,16 +71,10 @@ namespace PingMyNetwork.Helper.Utilities
         ];
 
         /// <summary>
-        /// Adapter makers whose devices on a home network are nearly always one kind, as the
-        /// WifiManager.MacVendors registry names them. A maker matches when the vendor name is it or
-        /// starts with it as whole words, so "Sonos" does not catch "SonoSite"; the first match wins,
-        /// so a maker's specific branch ("Lenovo Mobile") comes before the maker itself.
+        /// Adapter makers that build mostly one kind of device, matched as whole-word prefixes, first match wins.
         /// </summary>
         /// <remarks>
-        /// Makers of many kinds are deliberately absent: Apple, Samsung, Google, Amazon, Huawei, Xiaomi,
-        /// TP-Link, Asus, HP (printers and PCs), Microsoft (Xbox and Surface), Sharp, Buffalo, and the
-        /// Wi-Fi module makers found inside everything (Hon Hai, AzureWave, Liteon, Fugui). A wrong
-        /// icon is worse than a generic one.
+        /// Makers of many kinds (Apple, Samsung, TP-Link, Wi-Fi module makers) are left out on purpose.
         /// </remarks>
         private static readonly (string Maker, DeviceKind Type)[] VENDOR_HINTS =
         [
@@ -109,7 +102,7 @@ namespace PingMyNetwork.Helper.Utilities
             ("tenda", DeviceKind.Router),
             ("cambium networks", DeviceKind.Router),
 
-            // Phones, before the makers whose other branches build computers.
+            // Phones, before the same makers' computer branches.
             ("lenovo mobile", DeviceKind.Phone),
             ("motorola mobility", DeviceKind.Phone),
             ("oneplus", DeviceKind.Phone),
@@ -200,7 +193,7 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// The name to show: the user's, then the best name the device gave, then its model.
+        /// Returns the name to show for a device.
         /// </summary>
         /// <param name="device">The device.</param>
         /// <returns>A name, never empty.</returns>
@@ -222,9 +215,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// A web page title that names the device, or null for an error page. Many devices answer
-        /// http:// with a page like "Document Error: Not Found" or "401 Unauthorized", which says
-        /// nothing about what they are.
+        /// Returns a web page title unless it is an error page.
         /// </summary>
         /// <param name="title">The title of the device's web page.</param>
         /// <returns>The title, or null.</returns>
@@ -239,8 +230,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Tidies an mDNS instance name. AirPlay speakers prefix theirs with a MAC address
-        /// ("A1B2C3D4E5F6@Kitchen"), which is dropped.
+        /// Strips the MAC address prefix AirPlay adds to an mDNS instance name.
         /// </summary>
         /// <param name="instance">The instance name.</param>
         /// <returns>The name, or null when nothing readable is left.</returns>
@@ -258,7 +248,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Drops the local domain a router appends, e.g. "galaxy-s24.lan" becomes "galaxy-s24".
+        /// Removes the local domain suffix from a host name.
         /// </summary>
         /// <param name="hostName">The full host name.</param>
         /// <returns>The short name, or null.</returns>
@@ -299,7 +289,7 @@ namespace PingMyNetwork.Helper.Utilities
                     : DeviceKind.Computer;
             }
 
-            // Default names say nothing of the kind: Android TVs and tablets answer as Android.local.
+            // Skip default names such as Android.local, which TVs and tablets also use.
             string names = string.Join(
                 ' ',
                 DeviceIdentity.OwnName(device.HostName),
@@ -355,7 +345,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The kind of device an adapter maker builds, when it builds nearly only one kind.
+        /// Returns the device kind an adapter maker mostly builds.
         /// </summary>
         /// <param name="vendor">The maker, as WifiManager.MacVendors names it.</param>
         /// <returns>The kind, or Unknown.</returns>
@@ -368,7 +358,6 @@ namespace PingMyNetwork.Helper.Utilities
 
             foreach ((string maker, DeviceKind type) in VENDOR_HINTS)
             {
-                // Whole words only: the maker must end the name or be followed by a non-letter.
                 if (vendor.StartsWith(maker, StringComparison.OrdinalIgnoreCase)
                     && ((vendor.Length == maker.Length) || !char.IsLetterOrDigit(vendor[maker.Length])))
                 {
@@ -424,7 +413,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Runs the naming and type rules against known cases. Called at startup in Debug builds.
+        /// Checks the naming and type rules against known cases in Debug builds.
         /// </summary>
         [Conditional("DEBUG")]
         public static void SelfCheck()
@@ -452,7 +441,7 @@ namespace PingMyNetwork.Helper.Utilities
             Debug.Assert(GuessType(new NetworkDevice { Vendor = "Espressif" }) == DeviceKind.SmartHome);
             Debug.Assert(GuessType(new NetworkDevice { Vendor = "Panasonic" }) == DeviceKind.Unknown);
 
-            // Vendor names exactly as the registry has them, including the near misses.
+            // Registry vendor names, including near misses.
             Debug.Assert(TypeOfVendor("T&W Electronics") == DeviceKind.Router);
             Debug.Assert(TypeOfVendor("Sagemcom Broadband") == DeviceKind.Router);
             Debug.Assert(TypeOfVendor("AVM Audiovisuelles Marketing und Computersysteme") == DeviceKind.Router);

@@ -10,7 +10,7 @@ namespace PingMyNetwork.Models
         #region Properties
 
         /// <summary>
-        /// Whether there is a value to copy. An informational row ("No common ports open") has none.
+        /// Whether there is a value to copy.
         /// </summary>
         public bool IsCopyable => Value.Length > 0;
 
@@ -27,7 +27,7 @@ namespace PingMyNetwork.Models
         #region Methods
 
         /// <summary>
-        /// Builds a section from title and value pairs, leaving out values that are unknown.
+        /// Builds a section from title and value pairs, skipping empty values.
         /// </summary>
         /// <param name="title">The section heading.</param>
         /// <param name="rows">Title and value pairs.</param>

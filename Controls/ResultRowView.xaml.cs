@@ -23,7 +23,7 @@ namespace PingMyNetwork.Controls
         #region Methods
 
         /// <summary>
-        /// Colours the trailing figure for the row's level; a row without one keeps the neutral style.
+        /// Colours the trailing figure for the row's level.
         /// </summary>
         protected override void OnBindingContextChanged()
         {
@@ -35,7 +35,7 @@ namespace PingMyNetwork.Controls
             }
             else
             {
-                // Setting a colour above replaced the theme binding, so a recycled row restores it.
+                // Restore the theme binding a set colour replaced, for recycled rows.
                 TrailingLabel.SetAppThemeColor(
                     Label.TextColorProperty,
                     ResourceLookup.Get("CaptionLight", Colors.Gray),

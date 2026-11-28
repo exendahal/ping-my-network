@@ -9,21 +9,16 @@ namespace PingMyNetwork.Controls
     /// </summary>
     /// <param name="Channel">Its channel.</param>
     /// <param name="RssiDbm">How strong it is here.</param>
-    /// <param name="IsOwn">Whether it is one of the user's own access points.</param>
+    /// <param name="IsOwn">Whether it is an owned access point.</param>
     /// <param name="Label">Name drawn over the peak, or null for none.</param>
-    /// <param name="WidthMhz">How wide it is, where the platform reports it; 20 MHz otherwise.</param>
+    /// <param name="WidthMhz">Channel width in MHz; 20 if unknown.</param>
     public sealed record ChannelCurve(int Channel, int RssiDbm, bool IsOwn, string? Label, int WidthMhz = 20);
 
     /// <summary>
-    /// Every network on one band, drawn as a curve across the channels it occupies with its height
-    /// set by signal strength: the classic channel analyzer view.
+    /// Draws each network on a band as a curve across its channels, scaled by signal.
     /// </summary>
     /// <remarks>
-    /// On 2.4 GHz channels are 5 MHz apart and a network is 20 MHz wide, so each curve spans five
-    /// channel numbers and overlaps its neighbours, which is exactly what the chart is for. On 5 GHz
-    /// every 20 MHz channel is listed side by side, empty ones included, so the free channels show;
-    /// 6 GHz has 59 channels, too many for a phone, so only those in use are listed.
-    /// Text other than axis labels lives in real labels outside the chart, for screen readers.
+    /// 5 GHz lists every 20 MHz channel; 6 GHz lists only channels in use, since it has 59.
     /// </remarks>
     public sealed class ChannelChartDrawable : IDrawable
     {
@@ -70,8 +65,7 @@ namespace PingMyNetwork.Controls
         ];
 
         /// <summary>
-        /// Width of one digit of a channel label at the axis font size, so "6" and "165" each take
-        /// the room they need: every 2.4 GHz label fits, and only crowded 5 GHz ones are skipped.
+        /// Width of one channel label digit at the axis font size.
         /// </summary>
         private const float DIGIT_WIDTH = 6.5f;
 
@@ -105,12 +99,12 @@ namespace PingMyNetwork.Controls
         public int? SuggestedChannel { get; set; }
 
         /// <summary>
-        /// Colour of the user's own network.
+        /// Colour of own networks.
         /// </summary>
         public Color OwnColor { get; set; } = Colors.Green;
 
         /// <summary>
-        /// Colour of everybody else's networks.
+        /// Colour of other networks.
         /// </summary>
         public Color OtherColor { get; set; } = Colors.Gray;
 
@@ -151,7 +145,7 @@ namespace PingMyNetwork.Controls
             canvas.SaveState();
             DrawGrid(canvas, dirtyRect, plot);
 
-            // Others first, so the user's own network is drawn on top.
+            // Others first, so own networks draw on top.
             foreach (ChannelCurve curve in Curves.OrderBy(curve => curve.IsOwn).ThenBy(curve => curve.RssiDbm))
             {
                 DrawCurve(canvas, plot, slots, curve);
@@ -166,8 +160,7 @@ namespace PingMyNetwork.Controls
         /// <summary>
         /// The channel positions along the x axis.
         /// </summary>
-        /// <returns>On 2.4 GHz every channel from 1 to 13, on 5 GHz every 20 MHz channel, on 6 GHz the
-        /// channels in use.</returns>
+        /// <returns>The channel positions for the band.</returns>
         private List<int> Slots()
         {
             if (Band == WifiFrequencyBand.Band2_4GHz)
@@ -267,8 +260,7 @@ namespace PingMyNetwork.Controls
             float peak = YOf(plot, MIN_DBM + ((curve.RssiDbm - MIN_DBM) * Progress));
             Color colour = curve.IsOwn ? OwnColor : OtherColor;
 
-            // The bezier only reaches three quarters of its control height, so the controls sit
-            // higher for the top of the curve to land on the signal strength.
+            // A bezier peaks at 3/4 of its control height, so raise the controls.
             float control = plot.Bottom - ((plot.Bottom - peak) / 0.75f);
 
             PathF path = new();
@@ -288,9 +280,7 @@ namespace PingMyNetwork.Controls
         }
 
         /// <summary>
-        /// Names over the peaks, strongest first. A name that would cover another moves down a line,
-        /// into its curve, since strong peaks leave no room above; one that still has no room is left
-        /// out rather than drawn on top.
+        /// Draws names over the peaks, skipping any that would overlap.
         /// </summary>
         /// <param name="canvas">The canvas.</param>
         /// <param name="bounds">The whole area.</param>
@@ -310,7 +300,7 @@ namespace PingMyNetwork.Controls
 
             foreach (ChannelCurve curve in Curves.Where(curve => curve.Label is not null).OrderByDescending(curve => curve.RssiDbm))
             {
-                // ponytail: width estimated per character, measure with the canvas if names get clipped.
+                // Note: names wider than the estimate get clipped.
                 float width = Math.Min((curve.Label!.Length * LABEL_CHAR_WIDTH) + 4f, plot.Width);
                 float x = Math.Clamp(XOf(plot, slots, curve.Channel) - (width / 2f), bounds.X, bounds.Right - width);
 
@@ -343,8 +333,7 @@ namespace PingMyNetwork.Controls
         {
             canvas.FontSize = (float)ResourceLookup.Get("FontCaption", 11d);
 
-            // Channels with a network, and the suggestion, are labelled first; the empty ones fill
-            // in wherever a label still fits, so a narrow phone shows every other one.
+            // Label used channels and the suggestion first, then empty ones where they fit.
             HashSet<int> used = [.. Curves.Select(curve => curve.Channel)];
             IEnumerable<int> order = slots
                 .OrderByDescending(channel => (channel == SuggestedChannel) || used.Contains(channel))

@@ -3,24 +3,19 @@ using PingMyNetwork.Helper.Enums;
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// The brand and status colours, for code that paints rather than binds: drawables, animated
-    /// tints and the navigation chrome.
+    /// Theme and status colours from Colors.xaml for use in code.
     /// </summary>
-    /// <remarks>
-    /// Every value comes from Colors.xaml, so the palette has one source; the fallback only shows
-    /// if a key goes missing.
-    /// </remarks>
     public static class StatusPalette
     {
         #region Properties
 
         /// <summary>
-        /// Whether the app is currently drawing in dark mode.
+        /// Whether the app is in dark mode.
         /// </summary>
         public static bool IsDark => Application.Current?.RequestedTheme == AppTheme.Dark;
 
         /// <summary>
-        /// Inactive icons, captions and the "no data" state.
+        /// Colour for inactive icons and captions.
         /// </summary>
         public static Color Neutral => Themed("Caption");
 
@@ -30,13 +25,12 @@ namespace PingMyNetwork.Helper.Utilities
         public static Color PageBackground => Themed("Page");
 
         /// <summary>
-        /// The accent, used for selection and interactive elements: the app's green, or the
-        /// system's colour when "Use system colors" is on (SystemAccent).
+        /// The accent colour for selection and interactive elements.
         /// </summary>
         public static Color Accent => Themed("Accent");
 
         /// <summary>
-        /// The surface cards sit on.
+        /// The card background.
         /// </summary>
         public static Color CardBackground => Themed("Surface");
 
@@ -55,7 +49,7 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// The colour for a status level in the current theme.
+        /// Returns the colour for a status level in the current theme.
         /// </summary>
         /// <param name="level">The level to colour.</param>
         /// <returns>The status colour, e.g. StatusGoodDark.</returns>
@@ -65,7 +59,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// A Colors.xaml colour in the current theme.
+        /// Returns a Colors.xaml colour for the current theme.
         /// </summary>
         /// <param name="name">The key without its Light or Dark suffix, e.g. "Surface".</param>
         /// <returns>The colour.</returns>
@@ -75,7 +69,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// A soft card background tinted towards a status colour.
+        /// Returns a card background tinted towards a status colour.
         /// </summary>
         /// <param name="level">The level to tint towards.</param>
         /// <returns>The tinted colour.</returns>
@@ -85,7 +79,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// A card outline tinted towards a status colour.
+        /// Returns a card outline tinted towards a status colour.
         /// </summary>
         /// <param name="level">The level to tint towards.</param>
         /// <returns>The tinted colour.</returns>

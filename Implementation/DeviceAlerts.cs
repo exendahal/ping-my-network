@@ -5,14 +5,8 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.Implementation
 {
     /// <summary>
-    /// Notifies the user when a device they have not marked as known joins the network.
+    /// Sends a notification when an unknown device joins the network.
     /// </summary>
-    /// <remarks>
-    /// While the app is open it scans every two minutes; every scan, whoever started it, announces
-    /// what it found. In the background Android runs the same scan about every 15 minutes
-    /// (BackgroundCheck); iOS gives apps no reliable background time, so there the check runs
-    /// whenever the app is opened.
-    /// </remarks>
     public sealed class DeviceAlerts
     {
         #region Variables
@@ -33,10 +27,10 @@ namespace PingMyNetwork.Implementation
         #region Constructor
 
         /// <summary>
-        /// Creates the alerts and listens for new devices.
+        /// Creates the alerts and subscribes to new devices.
         /// </summary>
-        /// <param name="manager">The device manager, whose scans report new devices.</param>
-        /// <param name="monitor">The connection monitor, for the network's name.</param>
+        /// <param name="manager">The device manager.</param>
+        /// <param name="monitor">The connection monitor.</param>
         public DeviceAlerts(DeviceManager manager, NetworkMonitor monitor)
         {
             _Manager = manager;
@@ -50,7 +44,7 @@ namespace PingMyNetwork.Implementation
         #region Methods
 
         /// <summary>
-        /// Starts checking every two minutes, when alerts are on.
+        /// Starts the periodic check when alerts are on.
         /// </summary>
         public void Start()
         {
@@ -59,7 +53,7 @@ namespace PingMyNetwork.Implementation
                 return;
             }
 
-            // The background job does not survive a reboot; put it back once per launch.
+            // The background job does not survive a reboot.
             if (!_IsBackgroundScheduled)
             {
                 _IsBackgroundScheduled = true;
@@ -71,7 +65,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Stops checking, when the app goes to the background or alerts are turned off.
+        /// Stops the periodic check.
         /// </summary>
         public void Stop()
         {
@@ -80,10 +74,10 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Turns alerts on or off, asking for permission to notify when turning them on.
+        /// Turns alerts on or off, requesting permission when turning them on.
         /// </summary>
         /// <param name="isOn">Whether alerts should be on.</param>
-        /// <returns>Whether alerts are on afterwards; false when notifications were refused.</returns>
+        /// <returns>Whether alerts are on afterwards.</returns>
         public async Task<bool> SetEnabledAsync(bool isOn)
         {
             if (isOn && !await Notifier.RequestPermissionAsync())
@@ -91,7 +85,7 @@ namespace PingMyNetwork.Implementation
                 isOn = false;
             }
 
-            // Refused is fine: alerts still work while the app is open.
+            // Alerts still work in the foreground if this is refused.
             if (isOn)
             {
                 await LocationAccess.RequestBackgroundAsync();
@@ -129,8 +123,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Posts one notification for a device that just joined, or came back when return
-        /// reminders are on.
+        /// Posts a notification for a new or returning device.
         /// </summary>
         /// <param name="sender">The device manager.</param>
         /// <param name="device">The device.</param>

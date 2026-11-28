@@ -13,19 +13,12 @@
     x:DataType="vm:WifiViewModel"
     ClassId="{x:Static util:Routes.WIFI}">
 
-    <!--
-        Four sections. Narrow windows show one at a time, picked with the chips; wide windows show
-        them all as a dashboard: findings and the signal walk on the left, the channel chart and
-        every network on the right. Code-behind decides which of the two containers and sections
-        are visible; nothing is rebuilt when the width changes.
-    -->
     <Grid
         x:Name="PageGrid"
         Padding="{StaticResource PagePaddingCompact}"
         RowDefinitions="Auto,Auto,Auto,*"
         RowSpacing="{StaticResource SpaceM}">
 
-        <!--  Title and what the scan sees.  -->
         <VerticalStackLayout Grid.Row="0">
             <Label
                 SemanticProperties.HeadingLevel="Level1"
@@ -41,7 +34,6 @@
             </HorizontalStackLayout>
         </VerticalStackLayout>
 
-        <!--  Section chips, narrow windows only.  -->
         <ScrollView
             x:Name="SectionBar"
             Grid.Row="1"
@@ -76,7 +68,6 @@
             </HorizontalStackLayout>
         </ScrollView>
 
-        <!--  Why scanning is held back, and the fix.  -->
         <Border
             Grid.Row="2"
             IsVisible="{Binding HasStatusMessage}"
@@ -108,11 +99,9 @@
             ColumnSpacing="{StaticResource SpaceXl}"
             IsVisible="{Binding IsSupported}">
 
-            <!--  Left: findings, the signal walk and the channel chart.  -->
             <ScrollView x:Name="LeftScroll" Orientation="Vertical">
                 <VerticalStackLayout x:Name="LeftStack" Spacing="{StaticResource SpaceL}">
 
-                    <!--  Insights  -->
                     <VerticalStackLayout x:Name="InsightsView" Spacing="{StaticResource SpaceM}">
                         <Label
                             x:Name="InsightsHeading"
@@ -120,7 +109,6 @@
                             Style="{StaticResource TextHeadline}"
                             Text="{x:Static res:AppResources.WifiSectionInsights}" />
 
-                        <!--  First scan on its way: two placeholder cards in the shape of real insights.  -->
                         <VerticalStackLayout IsVisible="{Binding IsWaitingForScan}" Spacing="{StaticResource SpaceM}">
                             <Border Style="{StaticResource Card}">
                                 <controls:SkeletonView x:Name="InsightsSkeletonFirst" HeightRequest="72" />
@@ -230,7 +218,6 @@
                         </VerticalStackLayout>
                     </VerticalStackLayout>
 
-                    <!--  Signal walk  -->
                     <VerticalStackLayout x:Name="WalkView" Spacing="{StaticResource SpaceM}">
                         <Label
                             x:Name="WalkHeading"
@@ -276,7 +263,6 @@
                                     IsVisible="{Binding IsWalking}"
                                     SemanticProperties.Description="{Binding WalkCaption}" />
 
-                                <!--  Save the reading here under a place name.  -->
                                 <Border Padding="12,0,4,0" Style="{StaticResource GroupCard}">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceS}">
                                         <Label
@@ -359,7 +345,6 @@
                         </Border>
                     </VerticalStackLayout>
 
-                    <!--  Channels  -->
                     <VerticalStackLayout x:Name="ChannelsView" Spacing="{StaticResource SpaceM}">
                         <Label
                             x:Name="ChannelsHeading"
@@ -371,7 +356,7 @@
                                 <HorizontalStackLayout BindableLayout.ItemsSource="{Binding BandOptions}" Spacing="{StaticResource SpaceS}">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="vm:BandOption">
-                                            <!--  Both styles come from triggers: a local Style would outrank them.  -->
+                                            <!--  Styles come from triggers; a local Style would outrank them.  -->
                                             <Button
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WifiViewModel}}, Path=ShowBandCommand, x:DataType=vm:WifiViewModel}"
                                                 CommandParameter="{Binding .}"
@@ -431,13 +416,8 @@
                 </VerticalStackLayout>
             </ScrollView>
 
-            <!--
-                Right: every network, at the column's full height. The list is the longest
-                content on the page, so on wide windows it gets a column of its own.
-            -->
             <Grid x:Name="RightGrid">
 
-                <!--  All networks  -->
                 <Grid
                     x:Name="NetworksView"
                     RowDefinitions="Auto,*"
@@ -451,7 +431,7 @@
                         Grid.Row="1"
                         ItemsSource="{Binding Networks}"
                         SelectionMode="None">
-                        <!--  Row gap as a bottom margin, except on Windows, where it clips the row; see DevicesPage.  -->
+                        <!--  Bottom margin except on Windows, where it clips the row.  -->
                         <CollectionView.ItemsLayout>
                             <LinearItemsLayout ItemSpacing="{OnPlatform Default=0, WinUI=8}" Orientation="Vertical" />
                         </CollectionView.ItemsLayout>

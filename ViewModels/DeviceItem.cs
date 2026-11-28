@@ -7,12 +7,8 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.ViewModels
 {
     /// <summary>
-    /// One row of the device list, formatted once per change so the row template binds plain values.
+    /// One row of the device list.
     /// </summary>
-    /// <remarks>
-    /// Rows are updated in place rather than replaced, so a scan that reports the same device again
-    /// changes a few labels instead of rebuilding the row.
-    /// </remarks>
     public sealed partial class DeviceItem : ObservableObject
     {
         #region Variables
@@ -27,8 +23,7 @@ namespace PingMyNetwork.ViewModels
         #region Constructor
 
         /// <summary>
-        /// Creates a row for a device. The actions are the list's, so the row template and the
-        /// right-click menu bind to the row itself rather than reaching up to the page.
+        /// Creates a row for a device.
         /// </summary>
         /// <param name="device">The device.</param>
         /// <param name="open">Opens the device's details.</param>
@@ -140,7 +135,7 @@ namespace PingMyNetwork.ViewModels
         public partial bool IsUnknown { get; set; }
 
         /// <summary>
-        /// Whether the user has marked it known.
+        /// Whether it is marked known.
         /// </summary>
         [ObservableProperty]
         public partial bool IsKnown { get; set; }
@@ -180,7 +175,7 @@ namespace PingMyNetwork.ViewModels
         /// <param name="isGuest">Whether it is on a guest network, where nothing needs review.</param>
         public void Update(NetworkDevice device, bool isGuest)
         {
-            // A private (randomised) MAC has no maker; saying so explains the missing name.
+            // A private MAC has no maker.
             string? maker = device.Manufacturer ?? device.ModelName ?? device.Vendor
                 ?? (device.IsRandomizedMac == true ? AppResources.DevicePrivateAddress : null);
 

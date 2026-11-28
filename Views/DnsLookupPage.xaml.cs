@@ -3,7 +3,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// DNS lookup: one record type, straight from a DNS server.
+    /// DNS lookup tool page.
     /// </summary>
     public partial class DnsLookupPage : ToolPage
     {

@@ -3,7 +3,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// Port check: which TCP ports a host accepts connections on.
+    /// Port check tool page.
     /// </summary>
     public partial class PortCheckPage : ToolPage
     {

@@ -4,19 +4,10 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!--
-        Theme tokens: the one place to change how the app looks. Colours live in Colors.xaml
-        (each with a Light and a Dark value); sizes, fonts and spacing live here. Views and code
-        take every size, font and colour from these keys rather than hard-coding them, so one
-        change here reaches every screen. Defined first, as styles below refer to them.
-    -->
-
-    <!--  Font families, as registered in MauiProgram.  -->
     <x:String x:Key="FontRegular">OpenSansRegular</x:String>
     <x:String x:Key="FontSemibold">OpenSansSemibold</x:String>
     <x:String x:Key="FontIcons">MaterialIcons</x:String>
 
-    <!--  Type scale. Body is the primary text size, Label the secondary.  -->
     <x:Double x:Key="FontHero">44</x:Double>
     <x:Double x:Key="FontDisplay">34</x:Double>
     <x:Double x:Key="FontTitle">22</x:Double>
@@ -26,7 +17,6 @@
     <x:Double x:Key="FontLabel">13</x:Double>
     <x:Double x:Key="FontCaption">11</x:Double>
 
-    <!--  Icon sizes (Material Icons glyphs). IconL is the default for an icon beside text.  -->
     <x:Double x:Key="IconXs">14</x:Double>
     <x:Double x:Key="IconS">16</x:Double>
     <x:Double x:Key="IconM">18</x:Double>
@@ -35,7 +25,6 @@
     <x:Double x:Key="IconXxl">24</x:Double>
     <x:Double x:Key="IconHero">44</x:Double>
 
-    <!--  Spacing, on a 4-point grid.  -->
     <x:Double x:Key="SpaceXs">4</x:Double>
     <x:Double x:Key="SpaceS">8</x:Double>
     <x:Double x:Key="SpaceM">12</x:Double>
@@ -53,11 +42,6 @@
     <Thickness x:Key="PagePaddingCompact">16,16,16,112</Thickness>
     <Thickness x:Key="PagePaddingWide">24,24,24,32</Thickness>
     <Thickness x:Key="CardPadding">16</Thickness>
-
-    <!--
-        Defaults for every control, in the theme's colours: a control with no style of its own
-        still follows the tokens.
-    -->
 
     <Style TargetType="ActivityIndicator">
         <Setter Property="Color" Value="{DynamicResource Accent}" />
@@ -122,7 +106,6 @@
         </Setter>
     </Style>
 
-    <!--  Text inputs: Entry, Editor, Picker, DatePicker, TimePicker, SearchBar share one look.  -->
     <Style x:Key="InputBase" TargetType="View">
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="MinimumHeightRequest" Value="44" />
@@ -339,12 +322,7 @@
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
     </Style>
 
-    <!--
-        On is an accent thumb on a pale accent track, the Material look: Android's switch thumb is
-        larger than its track, so a white thumb vanished on a white card in the light theme. Off
-        is a grey thumb. The grey is the base value rather than an Off state setter, which stayed
-        applied after switching on.
-    -->
+    <!--  Accent thumb: Android's thumb is larger than its track, so a white one vanished on white cards. Off grey is the base value; an Off state setter stayed applied after switching on.  -->
     <Style TargetType="Switch">
         <Setter Property="OnColor" Value="{DynamicResource AccentTint}" />
         <Setter Property="ThumbColor" Value="{AppThemeBinding Light={StaticResource CaptionLight}, Dark={StaticResource CaptionDark}}" />
@@ -412,7 +390,6 @@
         <Setter Property="IconColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
     </Style>
 
-    <!--  Inset grouped list, the shape the Human Interface Guidelines use for settings screens.  -->
     <Style x:Key="GroupCard" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
@@ -421,7 +398,6 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
-    <!--  Section header: Footnote, secondary, sitting above its card.  -->
     <Style x:Key="SectionHeader" TargetType="Label">
         <Setter Property="FontSize" Value="{StaticResource FontLabel}" />
         <Setter Property="Margin" Value="16,20,16,7" />
@@ -429,21 +405,18 @@
         <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
     </Style>
 
-    <!--  Footnote sitting under a card, explaining what the rows above do.  -->
     <Style x:Key="SectionFooter" TargetType="Label">
         <Setter Property="FontSize" Value="{StaticResource FontLabel}" />
         <Setter Property="Margin" Value="16,7,16,0" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CaptionLight}, Dark={StaticResource CaptionDark}}" />
     </Style>
 
-    <!--  Hairline between rows, inset to the text like an iOS separator.  -->
     <Style x:Key="RowSeparator" TargetType="BoxView">
         <Setter Property="HeightRequest" Value="1" />
         <Setter Property="Margin" Value="16,0,0,0" />
         <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
     </Style>
 
-    <!--  Large title, matching the dashboard.  -->
     <Style x:Key="ScreenTitle" TargetType="Label">
         <Setter Property="FontSize" Value="{StaticResource FontDisplay}" />
         <Setter Property="FontAttributes" Value="Bold" />
@@ -482,7 +455,6 @@
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />
     </Style>
 
-    <!--  A card that does something when tapped: same look, plus pointer-over feedback on desktop.  -->
     <Style x:Key="TappableCard" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
@@ -498,10 +470,6 @@
         </Setter>
     </Style>
 
-    <!--
-        A shortcut that runs something, such as a quick tool on Home. Tinted with the accent and
-        without an outline, so it reads as a button and never as an information card.
-    -->
     <Style x:Key="ActionTile" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 16" />
@@ -520,7 +488,6 @@
         </Setter>
     </Style>
 
-    <!--  A row inside a grouped card: surface fill, and pointer-over feedback on desktop.  -->
     <Style x:Key="ListRow" TargetType="Grid">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
@@ -537,7 +504,6 @@
         </Setter>
     </Style>
 
-    <!--  A list row card: surface fill, outline, and pointer-over feedback on desktop.  -->
     <Style x:Key="RowCard" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
@@ -557,7 +523,6 @@
         </Setter>
     </Style>
 
-    <!--  Something that needs the user's attention but is not an error, e.g. devices to review.  -->
     <Style x:Key="NoticeBanner" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource NoticeTintLight}, Dark={StaticResource NoticeTintDark}}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 14" />
@@ -606,7 +571,6 @@
         <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
     </Style>
 
-    <!--  Square icon-only button for headers: refresh, share, back.  -->
     <Style x:Key="IconButton" TargetType="Button">
         <Setter Property="FontFamily" Value="{StaticResource FontIcons}" />
         <Setter Property="FontSize" Value="{StaticResource IconXl}" />
@@ -632,7 +596,6 @@
         </Setter>
     </Style>
 
-    <!--  Filter chips. The selected one is filled with the accent tint.  -->
     <Style x:Key="Chip" TargetType="Button">
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
@@ -651,7 +614,6 @@
         <Setter Property="FontFamily" Value="{StaticResource FontSemibold}" />
     </Style>
 
-    <!--  Small tag on a row, e.g. "Router" or "New".  -->
     <Style x:Key="Tag" TargetType="Border">
         <Setter Property="Padding" Value="8,2" />
         <Setter Property="StrokeShape" Value="RoundRectangle 8" />

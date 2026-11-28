@@ -3,7 +3,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// Wake-on-LAN: sends a magic packet to wake a sleeping computer.
+    /// Wake-on-LAN tool page.
     /// </summary>
     public partial class WakeOnLanPage : ToolPage
     {

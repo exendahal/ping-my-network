@@ -7,8 +7,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// The Devices screen. Code-behind holds view concerns only: the list and pane layout for the
-    /// window's width, the chip highlight, and where an opened device is shown.
+    /// The Devices screen.
     /// </summary>
     public partial class DevicesPage : ContentPage
     {
@@ -25,7 +24,7 @@ namespace PingMyNetwork.Views
         private const double ROW_HEIGHT = 68;
 
         /// <summary>
-        /// Space under the list on narrow windows, so the last row clears the floating tab bar.
+        /// Bottom space on narrow windows for the floating tab bar.
         /// </summary>
         private const double TAB_BAR_CLEARANCE = 112;
 
@@ -82,8 +81,7 @@ namespace PingMyNetwork.Views
 
             _IsShowing = true;
 
-            // Subscribed per appearance, not in the constructor: the view model outlives the page,
-            // and a second page instance must not leave a handler that opens the device again.
+            // Subscribed here, not in the constructor, because the view model outlives the page.
             _ViewModel.DeviceOpened -= OnDeviceOpened;
             _ViewModel.DeviceOpened += OnDeviceOpened;
             _ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
@@ -95,12 +93,12 @@ namespace PingMyNetwork.Views
                 _PaneViewModel.Attach();
             }
 
-            // The list shows what it last knew straight away; loading and scanning wait for the slide.
+            // Loading and scanning wait for the slide-in transition.
             await AppShell.WhenSettledAsync();
 
             if (_IsShowing)
             {
-                // async void: a scan that throws must not take the app down with it.
+                // Async void, so catch here or a failed scan crashes the app.
                 try
                 {
                     await _ViewModel.AppearAsync();
@@ -111,7 +109,7 @@ namespace PingMyNetwork.Views
                 }
 
 #if DEBUG
-                // Lets store screenshots open a device: set PMN_SELECT=Front Door Camera.
+                // For store screenshots: PMN_SELECT opens a device by name.
                 if (Environment.GetEnvironmentVariable("PMN_SELECT") is { Length: > 0 } name)
                 {
                     _ViewModel.Devices.FirstOrDefault(device => device.Name == name)?.OpenCommand.Execute(null);
@@ -146,7 +144,7 @@ namespace PingMyNetwork.Views
                 return;
             }
 
-            // Taps arriving while the details page is still opening would each push another copy.
+            // Ignore taps while the details page opens, or each would push another copy.
             if (_IsOpening)
             {
                 return;
@@ -184,19 +182,16 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Moves the toolbar with the list, finger for finger: up and away while scrolling down,
-        /// back down on the way up, and always fully shown at the top of the list.
+        /// Moves the toolbar with the list as it scrolls.
         /// </summary>
         /// <remarks>
-        /// ponytail: it can stop half shown when a scroll ends there, as Chrome's address bar can;
-        /// snap to the nearer end once scrolling settles if that bothers anyone.
+        /// Note: the toolbar can stop half shown when a scroll ends.
         /// </remarks>
         /// <param name="sender">The list.</param>
         /// <param name="e">The scroll position and step.</param>
         private void OnListScrolled(object? sender, ItemsViewScrolledEventArgs e)
         {
-            // Height is -1 until the toolbar is first measured, and the list scrolls during its own
-            // first layout, before that.
+            // Height is -1 until the toolbar is measured, and the list scrolls before that.
             if (_IsWide || SearchEntry.IsFocused || (Toolbar.Height <= 0))
             {
                 return;
@@ -204,12 +199,12 @@ namespace PingMyNetwork.Views
 
             double shift = Math.Clamp(Toolbar.TranslationY - e.VerticalDelta, -Toolbar.Height, 0);
 
-            // Never further up than the list has scrolled: at the top, the toolbar is all there.
+            // Never move further up than the list has scrolled.
             Toolbar.TranslationY = Math.Max(shift, -Math.Max(e.VerticalOffset, 0));
         }
 
         /// <summary>
-        /// Brings the toolbar fully back, for when the list may no longer scroll far enough to.
+        /// Shows the toolbar fully.
         /// </summary>
         private void ShowToolbar()
         {
@@ -217,7 +212,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Leaves room at the top of the list and its stand-in states for the floating toolbar.
+        /// Leaves room at the top of the list for the floating toolbar.
         /// </summary>
         private void FitListToToolbar()
         {
@@ -247,8 +242,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Lays the page out for the window's width: the list alone on narrow windows, the list and
-        /// the details pane side by side on wider ones. An open device carries over both ways.
+        /// Lays the page out for the window's width.
         /// </summary>
         private void ApplyLayout()
         {
@@ -256,7 +250,7 @@ namespace PingMyNetwork.Views
             bool isWide = LayoutWidthUtility.From(windowWidth) != LayoutWidth.Compact;
             Thickness padding = LayoutWidthUtility.PagePadding(windowWidth);
 
-            // The list scrolls to the bottom edge; its footer leaves room for the tab bar instead.
+            // The footer leaves room for the tab bar.
             ListColumn.Padding = new Thickness(padding.Left, padding.Top, padding.Right, 0);
             // The last row already carries an 8-unit bottom margin.
             LimitsNote.Margin = new Thickness(4, 8, 4, isWide ? padding.Bottom : TAB_BAR_CLEARANCE);

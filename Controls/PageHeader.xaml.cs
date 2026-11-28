@@ -15,8 +15,7 @@ namespace PingMyNetwork.Controls
             propertyChanged: static (bindable, _, value) => ((PageHeader)bindable).TitleLabel.Text = value as string);
 
         /// <summary>
-        /// What the screen does and when to use it, shown under the title on request. No help
-        /// button when empty.
+        /// Help text shown under the title; the help button hides when empty.
         /// </summary>
         public static readonly BindableProperty HelpProperty = BindableProperty.Create(
             nameof(Help), typeof(string), typeof(PageHeader), string.Empty,
@@ -83,7 +82,7 @@ namespace PingMyNetwork.Controls
         }
 
         /// <summary>
-        /// Goes back to the screen underneath, once however often it is tapped.
+        /// Goes back to the previous screen, ignoring repeated taps.
         /// </summary>
         /// <param name="sender">The back button.</param>
         /// <param name="e">The event data.</param>

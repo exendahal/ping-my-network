@@ -8,8 +8,7 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.ViewModels
 {
     /// <summary>
-    /// The permissions screen: shown on first launch, before any screen needs them, and from
-    /// Settings. Each item says why the app needs it, so nothing is asked for out of the blue.
+    /// The permissions screen, shown on first launch and from Settings.
     /// </summary>
     public sealed partial class PermissionsViewModel : ObservableObject
     {
@@ -45,7 +44,7 @@ namespace PingMyNetwork.ViewModels
                     {
                         if (await LocationAccess.RequestAsync())
                         {
-                            // Android 13+ also needs nearby Wi-Fi access to scan; the library asks for both.
+                            // Android 13+ also needs nearby Wi-Fi access; the library asks for both.
                             await wifi.RequestPermissionsAsync();
                         }
                     }));
@@ -116,8 +115,7 @@ namespace PingMyNetwork.ViewModels
         #region Methods
 
         /// <summary>
-        /// Checks every item again. Called when the screen appears and when the app comes back from
-        /// system settings.
+        /// Checks every item again.
         /// </summary>
         /// <returns>A task that completes once checked.</returns>
         public async Task RefreshAsync()
@@ -127,7 +125,7 @@ namespace PingMyNetwork.ViewModels
                 await item.RefreshAsync();
             }
 
-            // A new permission can reveal the Wi-Fi name; Home should show it.
+            // A new permission can reveal the Wi-Fi name.
             _Monitor.Refresh();
         }
 

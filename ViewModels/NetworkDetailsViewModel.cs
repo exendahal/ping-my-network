@@ -12,10 +12,6 @@ namespace PingMyNetwork.ViewModels
     /// <summary>
     /// Every value the app knows about the current network, each one copyable.
     /// </summary>
-    /// <remarks>
-    /// Rows whose value is unknown are left out rather than shown as a dash: a long list of dashes
-    /// reads as broken, and the Capabilities screen is where missing platform support is explained.
-    /// </remarks>
     public sealed partial class NetworkDetailsViewModel : ObservableObject
     {
         #region Variables
@@ -81,7 +77,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Stops following changes, so a closed screen is not kept alive by the monitor.
+        /// Stops following changes.
         /// </summary>
         public void Detach()
         {
@@ -98,8 +94,7 @@ namespace PingMyNetwork.ViewModels
         {
             await Clipboard.Default.SetTextAsync(row.Value);
 
-            // Android 13 and later show their own preview of what was copied; a second notice
-            // would only repeat it.
+            // Android 13+ shows its own copy preview.
             if (OperatingSystem.IsAndroidVersionAtLeast(33))
             {
                 return;

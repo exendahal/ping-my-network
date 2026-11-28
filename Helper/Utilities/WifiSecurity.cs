@@ -5,19 +5,17 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// Reads how a network is protected from the text each platform reports: Windows says
-    /// "WPA2-PSK", Android lists capabilities such as "[WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]".
+    /// Classifies Wi-Fi security from the text each platform reports.
     /// </summary>
     /// <remarks>
-    /// ponytail: string matching on platform text. A typed security field in the library's scan
-    /// results would remove this; worth adding there when another app needs it too.
+    /// Note: relies on string matching until the library exposes a typed security field.
     /// </remarks>
     public static class WifiSecurity
     {
         #region Methods
 
         /// <summary>
-        /// The protection a security string describes.
+        /// Returns the security level a security string describes.
         /// </summary>
         /// <param name="security">The platform's security text.</param>
         /// <returns>The level, or Unknown when the text is missing or not recognised.</returns>
@@ -50,8 +48,7 @@ namespace PingMyNetwork.Helper.Utilities
                 return SecurityLevel.Wep;
             }
 
-            // Enhanced Open (OWE) encrypts traffic without a password, so it is not "open" in the
-            // sense that matters here.
+            // Enhanced Open (OWE) is encrypted, so it is not treated as open.
             if (text.Contains("OWE", StringComparison.Ordinal))
             {
                 return SecurityLevel.Wpa3;
@@ -67,9 +64,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Whether a WPA2 or WPA3 network still lets old devices in with the original WPA or the
-        /// TKIP cipher ("mixed mode"), which weakens it for everyone. Android reports this as a
-        /// separate [WPA-...] entry or a TKIP cipher; Windows does not report it.
+        /// Whether a WPA2 or WPA3 network also allows WPA or TKIP (mixed mode).
         /// </summary>
         /// <param name="security">The platform's security text.</param>
         /// <returns>True for mixed mode.</returns>
@@ -86,8 +81,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Whether Wi-Fi Protected Setup is switched on. Its PIN method can be brute-forced, which
-        /// gets around even a strong password. Android reports it; Windows does not.
+        /// Whether WPS is advertised.
         /// </summary>
         /// <param name="security">The platform's security text.</param>
         /// <returns>True when WPS is advertised.</returns>
@@ -97,8 +91,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The protection in words people recognise, e.g. "WPA2" or "WPA/WPA2 (mixed) · WPS on",
-        /// instead of the platform's raw text.
+        /// Returns a readable description of the security text.
         /// </summary>
         /// <param name="security">The platform's security text.</param>
         /// <returns>The description, or null when there is no text.</returns>
@@ -132,7 +125,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Whether a level is weak enough to warn about: open, WEP or the original WPA.
+        /// Whether a security level is weak.
         /// </summary>
         /// <param name="level">The level.</param>
         /// <returns>True for weak protection.</returns>
@@ -142,7 +135,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Runs the rules against the strings each platform produces. Called at startup in Debug.
+        /// Checks the rules against platform strings in Debug builds.
         /// </summary>
         [Conditional("DEBUG")]
         public static void SelfCheck()

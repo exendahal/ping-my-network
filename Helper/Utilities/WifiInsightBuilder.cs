@@ -6,38 +6,34 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// Turns a scan and the current connection into findings about the user's own Wi-Fi.
+    /// Builds Wi-Fi insights from a scan and the current connection.
     /// </summary>
-    /// <remarks>
-    /// Each rule only speaks when it is confident; a finding the scan cannot support (no BSSID, no
-    /// channel) is left out rather than guessed. Findings come back most serious first.
-    /// </remarks>
     public static class WifiInsightBuilder
     {
         #region Variables
 
         /// <summary>
-        /// Below this signal percentage (about -80 dBm) a connection struggles.
+        /// Signal percentage below which the signal is weak.
         /// </summary>
         private const int WEAK_SIGNAL_PERCENT = 40;
 
         /// <summary>
-        /// A 5/6 GHz access point at least this strong is worth moving to.
+        /// Minimum strength for a 5 or 6 GHz access point to be suggested.
         /// </summary>
         private const int USABLE_RSSI = -70;
 
         /// <summary>
-        /// Another access point must be this much stronger before suggesting it.
+        /// How much stronger another access point must be to be suggested.
         /// </summary>
         private const int STRONGER_AP_MARGIN_DB = 10;
 
         /// <summary>
-        /// The user's channel must be at least this crowded before calling it crowded.
+        /// Minimum channel score to count as crowded.
         /// </summary>
         private const double CROWDED_SCORE = 2.0;
 
         /// <summary>
-        /// And at least this much more crowded than the suggested channel.
+        /// Minimum score margin over the suggested channel to count as crowded.
         /// </summary>
         private const double CROWDED_MARGIN = 1.5;
 
@@ -46,7 +42,7 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// Every finding that applies, most serious first.
+        /// Builds all applicable insights, most serious first.
         /// </summary>
         /// <param name="connection">The current connection.</param>
         /// <param name="networks">The latest scan.</param>
@@ -77,12 +73,12 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Open, WEP or WPA (TKIP) on the user's own network.
+        /// Adds an insight when the network is open, WEP or WPA.
         /// </summary>
         /// <param name="insights">The findings so far.</param>
-        /// <param name="ssid">The user's network.</param>
+        /// <param name="ssid">The connected network name.</param>
         /// <param name="security">Its protection.</param>
-        /// <param name="securityText">How the platform names it.</param>
+        /// <param name="securityText">The platform's security text.</param>
         private static void AddWeakSecurity(List<WifiInsight> insights, string ssid, SecurityLevel security, string? securityText)
         {
             if (!WifiSecurity.IsWeak(security))
@@ -98,11 +94,11 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// WPA2/WPA3 that still accepts the original WPA or TKIP, which weakens it for everyone.
+        /// Adds an insight when WPA2 or WPA3 still allows WPA or TKIP.
         /// </summary>
         /// <param name="insights">The findings so far.</param>
-        /// <param name="ssid">The user's network.</param>
-        /// <param name="securityText">How the platform names its security.</param>
+        /// <param name="ssid">The connected network name.</param>
+        /// <param name="securityText">The platform's security text.</param>
         private static void AddLegacyWpa(List<WifiInsight> insights, string ssid, string? securityText)
         {
             if (WifiSecurity.AllowsLegacyWpa(securityText))
@@ -116,11 +112,11 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Wi-Fi Protected Setup is on, whose PIN method gets around a strong password.
+        /// Adds an insight when WPS is enabled.
         /// </summary>
         /// <param name="insights">The findings so far.</param>
-        /// <param name="ssid">The user's network.</param>
-        /// <param name="securityText">How the platform names its security.</param>
+        /// <param name="ssid">The connected network name.</param>
+        /// <param name="securityText">The platform's security text.</param>
         private static void AddWps(List<WifiInsight> insights, string ssid, string? securityText)
         {
             if (WifiSecurity.HasWps(securityText))
@@ -134,11 +130,10 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Another network using the user's exact name with weaker protection, the shape of an
-        /// "evil twin" access point.
+        /// Adds an insight when a network with the same name has weaker security.
         /// </summary>
         /// <param name="insights">The findings so far.</param>
-        /// <param name="ssid">The user's network.</param>
+        /// <param name="ssid">The connected network name.</param>
         /// <param name="security">Its protection.</param>
         /// <param name="networks">The latest scan.</param>
         private static void AddLookAlike(List<WifiInsight> insights, string ssid, SecurityLevel security, IReadOnlyList<NetworkData> networks)
@@ -165,12 +160,12 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The user's channel is clearly more crowded than the best alternative.
+        /// Adds an insight when the current channel is much more crowded than the quietest one.
         /// </summary>
         /// <param name="insights">The findings so far.</param>
         /// <param name="connection">The current connection.</param>
         /// <param name="networks">The latest scan.</param>
-        /// <param name="family">The user's networks.</param>
+        /// <param name="family">Own network families.</param>
         private static void AddCrowded(List<WifiInsight> insights, NetworkSnapshot connection, IReadOnlyList<NetworkData> networks, IReadOnlyCollection<string> family)
         {
             if (connection.Channel is not int channel)
@@ -199,12 +194,12 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// On 2.4 GHz while the same network is usable on 5 or 6 GHz here.
+        /// Adds an insight when on 2.4 GHz and a usable 5 or 6 GHz network is available.
         /// </summary>
         /// <param name="insights">The findings so far.</param>
         /// <param name="connection">The current connection.</param>
         /// <param name="networks">The latest scan.</param>
-        /// <param name="family">The user's networks.</param>
+        /// <param name="family">Own network families.</param>
         private static void AddOtherBand(List<WifiInsight> insights, NetworkSnapshot connection, IReadOnlyList<NetworkData> networks, IReadOnlyCollection<string> family)
         {
             if (connection.Band != WifiFrequencyBand.Band2_4GHz)
@@ -234,13 +229,12 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Another access point of the same network is clearly stronger. Needs the connected BSSID,
-        /// which Windows does not report, so it only runs where the platform gives one.
+        /// Adds an insight when another access point of the network is much stronger.
         /// </summary>
         /// <param name="insights">The findings so far.</param>
         /// <param name="connection">The current connection.</param>
         /// <param name="networks">The latest scan.</param>
-        /// <param name="ssid">The user's network.</param>
+        /// <param name="ssid">The connected network name.</param>
         private static void AddStrongerAccessPoint(List<WifiInsight> insights, NetworkSnapshot connection, IReadOnlyList<NetworkData> networks, string ssid)
         {
             if (connection.Bssid is not string bssid)
@@ -269,7 +263,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The signal where the user is now is weak.
+        /// Adds an insight when the signal is weak.
         /// </summary>
         /// <param name="insights">The findings so far.</param>
         /// <param name="connection">The current connection.</param>
@@ -290,7 +284,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The router is Wi-Fi 4 or older.
+        /// Adds an insight when the router is Wi-Fi 4 or older.
         /// </summary>
         /// <param name="insights">The findings so far.</param>
         /// <param name="connection">The current connection.</param>
@@ -309,7 +303,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Orders levels from most to least serious.
+        /// Returns a severity rank for a status level.
         /// </summary>
         /// <param name="level">The level.</param>
         /// <returns>A number; higher is more serious.</returns>

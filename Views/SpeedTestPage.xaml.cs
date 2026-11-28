@@ -3,7 +3,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// Speed test: download, upload and latency to the internet.
+    /// Speed test tool page.
     /// </summary>
     public partial class SpeedTestPage : ToolPage
     {

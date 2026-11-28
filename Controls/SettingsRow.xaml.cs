@@ -28,7 +28,7 @@ namespace PingMyNetwork.Controls
             nameof(Icon), typeof(string), typeof(SettingsRow), string.Empty, propertyChanged: Refresh);
 
         /// <summary>
-        /// Shows the chevron. Set only when tapping the row actually leads somewhere.
+        /// Shows the chevron.
         /// </summary>
         public static readonly BindableProperty ShowChevronProperty = BindableProperty.Create(
             nameof(ShowChevron), typeof(bool), typeof(SettingsRow), false, propertyChanged: Refresh);
@@ -47,13 +47,13 @@ namespace PingMyNetwork.Controls
             defaultBindingMode: BindingMode.TwoWay, propertyChanged: Refresh);
 
         /// <summary>
-        /// Paints the row red, for actions that destroy something.
+        /// Paints the row red for destructive actions.
         /// </summary>
         public static readonly BindableProperty IsDestructiveProperty = BindableProperty.Create(
             nameof(IsDestructive), typeof(bool), typeof(SettingsRow), false, propertyChanged: Refresh);
 
         /// <summary>
-        /// Greys the row out and stops it responding, for anything not built yet.
+        /// Disables the row for features not built yet.
         /// </summary>
         public static readonly BindableProperty IsPendingProperty = BindableProperty.Create(
             nameof(IsPending), typeof(bool), typeof(SettingsRow), false, propertyChanged: Refresh);
@@ -178,8 +178,7 @@ namespace PingMyNetwork.Controls
             RowSwitch.IsVisible = ShowSwitch;
             RowSwitch.IsToggled = IsToggled;
 
-            // A theme binding, not the theme of the moment: the row must follow a theme change
-            // made while it is on screen, as Settings' own theme choice does.
+            // Theme binding so the row follows a theme change made while it is on screen.
             if (IsDestructive)
             {
                 TitleLabel.TextColor = StatusPalette.For(Helper.Enums.StatusLevel.Bad);
@@ -192,7 +191,7 @@ namespace PingMyNetwork.Controls
                     ResourceLookup.Get("OnSurfaceDark", Colors.White));
             }
 
-            // The live accent, so the icons change as soon as "Use system colors" is flipped.
+            // Live accent, so icons follow the "Use system colors" setting.
             if (IsDestructive)
             {
                 IconLabel.TextColor = StatusPalette.For(Helper.Enums.StatusLevel.Bad);
@@ -202,11 +201,9 @@ namespace PingMyNetwork.Controls
                 IconLabel.SetDynamicResource(Label.TextColorProperty, "Accent");
             }
 
-            // Anything still to be built says so by looking unavailable, rather than by doing
-            // nothing when tapped.
             Opacity = IsPending ? 0.45 : 1.0;
 
-            // The whole row is one screen-reader stop: label, then value, then its state.
+            // One screen-reader stop for the whole row.
             SemanticProperties.SetDescription(
                 this,
                 ShowSwitch

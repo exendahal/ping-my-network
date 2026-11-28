@@ -6,14 +6,11 @@ using MauiWifiManager.Abstractions;
 namespace PingMyNetwork.Implementation
 {
     /// <summary>
-    /// Debug builds only: a made-up home network for store screenshots, so no real Wi-Fi name,
-    /// device or address ends up in a public listing. It stands in for the Wi-Fi manager on the
-    /// calls the screens read, and passes everything else (speed test, traceroute, DNS) through.
+    /// Fake Wi-Fi service with a sample home network for store screenshots.
     /// </summary>
     /// <remarks>
-    /// On with PMN_DEMO=1 (Windows), or with an empty "demo" file in the app's data folder
-    /// (Android: adb shell run-as com.exendahal.pingmynetwork touch files/demo). Demo devices are
-    /// saved apart from real ones (DeviceStore), so turning it off leaves the user's data as it was.
+    /// Enable with PMN_DEMO=1 or an empty "demo" file in the app data folder
+    /// (Android: adb shell run-as com.exendahal.pingmynetwork touch files/demo).
     /// </remarks>
     public class DemoWifiService : DispatchProxy
     {
@@ -23,9 +20,7 @@ namespace PingMyNetwork.Implementation
         private const string OWN_ADDRESS = "192.168.1.23";
 
         /// <summary>
-        /// The household: address, host name, UPnP name, maker, model, page title and open ports.
-        /// The last two are left out of the seeded store (see the README in store/), so they show
-        /// as new.
+        /// Demo devices; the last two are not in the seeded store, so they show as new.
         /// </summary>
         private static readonly (string Ip, string? Host, string? Friendly, string? Maker, string? Model, string? Title, int[] Ports)[] DEVICES =
         [
@@ -72,7 +67,7 @@ namespace PingMyNetwork.Implementation
             || File.Exists(Path.Combine(FileSystem.AppDataDirectory, "demo"));
 
         /// <summary>
-        /// What this device calls itself, instead of its real name.
+        /// Name shown for this device in demo mode.
         /// </summary>
         public static string ThisDeviceName => DeviceInfo.Current.Idiom == DeviceIdiom.Phone ? "This phone" : "This PC";
 
@@ -81,7 +76,7 @@ namespace PingMyNetwork.Implementation
         #region Methods
 
         /// <summary>
-        /// The real service, wrapped in demo data.
+        /// Wraps the real service with demo data.
         /// </summary>
         /// <param name="real">The Wi-Fi manager.</param>
         /// <returns>The wrapper.</returns>
@@ -123,7 +118,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// An address as Android packs it: first octet in the lowest byte (NetworkFormat.Ipv4).
+        /// Packs an address with the first octet in the lowest byte.
         /// </summary>
         private static int Ip(string address)
         {
@@ -168,7 +163,6 @@ namespace PingMyNetwork.Implementation
         {
             List<LanDevice> found = [];
 
-            // Answers trickle in, as they do on a real sweep.
             foreach (var device in DEVICES)
             {
                 await Task.Delay(120);

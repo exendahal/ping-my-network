@@ -33,7 +33,7 @@ namespace PingMyNetwork.ViewModels
 
             ThemeOptions = BuildThemeOptions(AppSettings.Theme);
 
-            // Showing the saved state is not the user flipping the switch.
+            // Loading the saved state must not trigger the change handler.
             _IsApplyingAlerts = true;
             AreAlertsOn = AppSettings.AreAlertsOn;
             _IsApplyingAlerts = false;
@@ -108,7 +108,7 @@ namespace PingMyNetwork.ViewModels
         #region Methods
 
         /// <summary>
-        /// Switches the theme straight away and remembers it.
+        /// Applies and saves the theme.
         /// </summary>
         /// <param name="key">The theme's name.</param>
         [RelayCommand]
@@ -131,7 +131,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Switches between the system's colours and the app's green, straight away.
+        /// Switches between the system accent and the app's colours.
         /// </summary>
         /// <param name="value">The switch's new state.</param>
         partial void OnUseSystemColorsChanged(bool value)
@@ -145,8 +145,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Opens a new bug report on GitHub with a template and the details a fix usually needs:
-        /// the app's version, the device and its system.
+        /// Opens a new bug report on GitHub with app and device details.
         /// </summary>
         /// <returns>A task that completes once the browser opens.</returns>
         [RelayCommand]
@@ -182,8 +181,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Turns alerts on or off; turning them on asks for permission to notify, and the switch
-        /// goes back off if that is refused.
+        /// Turns alerts on or off, asking for notification permission when turning on.
         /// </summary>
         /// <param name="value">The switch's new state.</param>
         partial void OnAreAlertsOnChanged(bool value)
@@ -211,8 +209,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// The version as set in the project, e.g. "1.0". Windows reports four parts (1.0.0.1),
-        /// the last being the build number, which is shown on its own.
+        /// The version as set in the project, e.g. "1.0", without the build part Windows adds.
         /// </summary>
         /// <param name="version">The app's version.</param>
         /// <returns>Major and minor, plus the patch number when there is one.</returns>

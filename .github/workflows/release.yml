@@ -1,12 +1,6 @@
-# Builds a signed Android APK and unsigned iOS IPA and Windows app when a version tag (v1.2.3) is
-# pushed, and attaches them to a GitHub release for that tag.
-# APK signing needs these repository secrets: ANDROID_KEYSTORE_BASE64 (the upload keystore,
-# base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD. Keep the
-# keystore safe: Android updates must be signed with the same key.
-# A suffix (v1.0.0-beta, v1.0.0_beta) names the files and marks a pre-release; the app itself
-# gets the numeric part, since iOS and Windows versions must be numbers.
-# The release also carries the unsigned Microsoft Store MSIX packages, for upload to Partner Center.
-# The same tag also publishes docs/ (the privacy policy and install guide) to GitHub Pages.
+# Builds Android, iOS and Windows packages on a version tag (v1.2.3) and attaches them to a GitHub release.
+# Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+# A tag suffix (v1.0.0-beta) marks a pre-release; the app version uses only the numeric part.
 name: Release
 
 on:
@@ -60,9 +54,7 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      # .NET for iOS needs the exact Xcode major.minor it names (_RecommendedXcodeVersion in its
-      # pack; 26.5.10315 wants 26.6), and the newest workload can need an Xcode the runner does not
-      # have yet. So both are pinned. Bump them as a pair.
+      # The iOS workload needs the exact Xcode version it names, so bump both together.
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '26.6'
@@ -70,11 +62,11 @@ jobs:
         with:
           global-json-file: global.json
       - run: |
-          # MAUI is pinned too: left out, its manifest falls back to 10.0.0, below what SimpleShell needs.
+          # Pin MAUI too, or it falls back to 10.0.0.
           echo '{ "microsoft.net.sdk.ios": "26.5.10315/10.0.100", "microsoft.net.sdk.maui": "10.0.20/10.0.100" }' > "$RUNNER_TEMP/rollback.json"
           dotnet workload install maui-ios --from-rollback-file "$RUNNER_TEMP/rollback.json"
 
-      # Unsigned: no paid Apple developer account. Sideloading tools sign it with the user's own Apple ID.
+      # Unsigned: no Apple developer account.
       - name: Build unsigned IPA
         run: |
           NAME="${GITHUB_REF_NAME#v}"
@@ -101,8 +93,7 @@ jobs:
           global-json-file: global.json
       - run: dotnet workload install maui-windows
 
-      # Unpackaged, self-contained and unsigned (no code-signing certificate), so the zip runs without
-      # installing .NET or the Windows App SDK; SmartScreen warns on first run.
+      # Unpackaged, self-contained and unsigned.
       - name: Publish
         shell: pwsh
         run: |
@@ -122,9 +113,7 @@ jobs:
           name: windows
           path: PingMyNetwork-*.zip
 
-  # Unsigned MSIX packages for Partner Center (the Store signs them). Named "store-upload" since an
-  # unsigned MSIX won't install outside the Store. The Store wants the last version part to be 0,
-  # and MAUI puts ApplicationVersion there, so it is 0 here: every Store submission needs a new tag.
+  # Unsigned MSIX packages for Partner Center. The Store needs the last version part to be 0, so each submission needs a new tag.
   microsoft-store:
     runs-on: windows-latest
     steps:
@@ -158,8 +147,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
-      # Creates the release, or on a re-run replaces the files on the existing one and publishes it
-      # (deleting and re-pushing a tag turns its release into a draft).
+      # A re-run replaces the files and publishes the release, which a re-pushed tag leaves as a draft.
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -172,10 +160,7 @@ jobs:
             gh release create "$GITHUB_REF_NAME" PingMyNetwork-* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes $PRERELEASE
           fi
 
-  # The privacy policy the store listings link to (https://exendahal.github.io/ping-my-network/privacy-policy/)
-  # goes out with every release. Independent of the app builds, so a failed build never leaves the
-  # policy behind. Needs Settings → Pages → Source: GitHub Actions, and tags allowed to deploy to
-  # the github-pages environment (see store/README.md).
+  # Publishes docs/ to GitHub Pages. Needs Pages source set to GitHub Actions and tags allowed on the github-pages environment.
   pages:
     runs-on: ubuntu-latest
     permissions:

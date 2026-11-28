@@ -4,18 +4,17 @@ using PingMyNetwork.Helper.Enums;
 namespace PingMyNetwork.Models
 {
     /// <summary>
-    /// A device on a network, as remembered between scans plus what the latest scan saw.
+    /// A device on a network, with saved and latest-scan data.
     /// </summary>
     /// <remarks>
-    /// Mutable because a device is filled in over several steps of one scan (answer, then details)
-    /// and edited by the user. Only DeviceManager writes to it, on its own lock.
+    /// Only DeviceManager writes to it, under its lock.
     /// </remarks>
     public sealed class NetworkDevice
     {
         #region Properties
 
         /// <summary>
-        /// Stable id for this app, independent of the address the device has today.
+        /// Stable id, independent of the IP address.
         /// </summary>
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
 
@@ -85,13 +84,12 @@ namespace PingMyNetwork.Models
         public List<int> OpenPorts { get; set; } = [];
 
         /// <summary>
-        /// SHA-256 of the certificate its HTTPS port serves. Cameras and routers make their own on
-        /// first boot, so it tells a nameless device apart where the MAC is hidden (Android).
+        /// SHA-256 of the HTTPS certificate, used to identify devices when the MAC is hidden.
         /// </summary>
         public string? CertThumbprint { get; set; }
 
         /// <summary>
-        /// Name the user gave it, which wins over every discovered name.
+        /// Custom name, which overrides discovered names.
         /// </summary>
         public string? CustomName { get; set; }
 
@@ -101,12 +99,12 @@ namespace PingMyNetwork.Models
         public DeviceKind Type { get; set; }
 
         /// <summary>
-        /// True once the user picked the type, so a later guess never overrides it.
+        /// Whether the type was set manually.
         /// </summary>
         public bool IsTypeSetByUser { get; set; }
 
         /// <summary>
-        /// Whether the user has said they recognise this device.
+        /// Whether the device is marked as known.
         /// </summary>
         public bool IsKnown { get; set; }
 
@@ -121,12 +119,12 @@ namespace PingMyNetwork.Models
         public DateTimeOffset LastSeen { get; set; }
 
         /// <summary>
-        /// When its details were last fetched, so a scan fetches them once per device, not every time.
+        /// When its details were last fetched.
         /// </summary>
         public DateTimeOffset? DetailsFetchedAt { get; set; }
 
         /// <summary>
-        /// Whether it answered in the scan that is running or just finished.
+        /// Whether it answered the current or latest scan.
         /// </summary>
         [JsonIgnore]
         public bool IsOnline { get; set; }
@@ -138,14 +136,13 @@ namespace PingMyNetwork.Models
         public long? RoundTripMs { get; set; }
 
         /// <summary>
-        /// True when it first appeared in the latest scan of a network scanned before.
+        /// Whether it first appeared in the latest scan of a previously scanned network.
         /// </summary>
         [JsonIgnore]
         public bool IsNew { get; set; }
 
         /// <summary>
-        /// True when a device not marked as known answered the latest scan after missing the one
-        /// before and being away for at least an hour.
+        /// Whether an unknown device returned after being away for at least an hour.
         /// </summary>
         [JsonIgnore]
         public bool IsBack { get; set; }
@@ -167,7 +164,7 @@ namespace PingMyNetwork.Models
         #region Methods
 
         /// <summary>
-        /// A copy a screen can read while the original keeps changing.
+        /// Creates a copy of the device.
         /// </summary>
         /// <returns>The copy.</returns>
         public NetworkDevice Clone()

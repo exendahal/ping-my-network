@@ -4,7 +4,7 @@ using PingMyNetwork.Implementation;
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// The vertical navigation rail used by wide windows, in place of the phone tab bar.
+    /// Vertical navigation rail for wide windows.
     /// </summary>
     public partial class SideRail : ContentView
     {
@@ -60,7 +60,7 @@ namespace PingMyNetwork.Controls
         #region Events
 
         /// <summary>
-        /// Raised with the route of a destination the user picked, other than the one showing.
+        /// Raised with the route of a newly picked destination.
         /// </summary>
         public event EventHandler<string>? RouteRequested;
 
@@ -102,7 +102,7 @@ namespace PingMyNetwork.Controls
         }
 
         /// <summary>
-        /// Gives the active destination a tinted pill and accent text, and the rest neutral text.
+        /// Highlights the active destination.
         /// </summary>
         private void Apply()
         {

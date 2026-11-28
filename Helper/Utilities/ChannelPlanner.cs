@@ -15,13 +15,6 @@ namespace PingMyNetwork.Helper.Utilities
     /// <summary>
     /// Estimates channel congestion and suggests a quieter channel.
     /// </summary>
-    /// <remarks>
-    /// A scan shows who is on a channel, not how busy they are, so this is an estimate:
-    /// each other network counts by how much its channel overlaps, weighted by how strong it is
-    /// here. On 2.4 GHz a 20 MHz channel spans five channel numbers, so neighbours overlap
-    /// partially; on 5 and 6 GHz only the same channel is counted. Only 1, 6 and 11 are suggested on
-    /// 2.4 GHz, the only three that do not overlap each other.
-    /// </remarks>
     public static class ChannelPlanner
     {
         #region Variables
@@ -37,12 +30,12 @@ namespace PingMyNetwork.Helper.Utilities
         public static readonly int[] PREFERRED_5 = [36, 40, 44, 48, 149, 153, 157, 161];
 
         /// <summary>
-        /// A network overlapping by at least this much counts as "overlapping" in the text.
+        /// Minimum overlap for a network to count as overlapping.
         /// </summary>
         private const double OVERLAP_COUNTED = 0.5;
 
         /// <summary>
-        /// Name endings routers use to tell the bands of one network apart.
+        /// Band suffixes routers append to network names.
         /// </summary>
         private static readonly string[] BAND_SUFFIXES =
             ["-5ghz", "_5ghz", " 5ghz", "-5g", "_5g", " 5g", "5g", "-2.4ghz", "_2.4ghz", "-2.4g", "_2.4g", "-2g", "_2g", "-6g", "_6g"];
@@ -52,7 +45,7 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// The name of a network with any band suffix removed, so "Home-5G" and "Home" are one family.
+        /// Returns a network name with any band suffix removed.
         /// </summary>
         /// <param name="ssid">The network name.</param>
         /// <returns>The lower-case family name, or empty for a hidden network.</returns>
@@ -72,7 +65,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// How much a network's strength counts: strong neighbours interfere more than faint ones.
+        /// Returns the interference weight for a signal strength.
         /// </summary>
         /// <param name="rssiDbm">Signal strength, or null when unknown.</param>
         /// <returns>From 0.1 (about -95 dBm) to 1 (-50 dBm or stronger).</returns>
@@ -101,12 +94,12 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// How crowded a channel is, leaving out the user's own network family.
+        /// Scores how crowded a channel is, excluding own networks.
         /// </summary>
         /// <param name="networks">Scan results.</param>
         /// <param name="band">The band.</param>
         /// <param name="channel">The channel to score.</param>
-        /// <param name="ownFamilies">The user's networks, from <see cref="OwnFamilies"/>.</param>
+        /// <param name="ownFamilies">Own network families, from <see cref="OwnFamilies"/>.</param>
         /// <returns>The score.</returns>
         public static ChannelScore Score(IEnumerable<NetworkData> networks, WifiFrequencyBand band, int channel, IReadOnlyCollection<string> ownFamilies)
         {
@@ -138,7 +131,7 @@ namespace PingMyNetwork.Helper.Utilities
         /// </summary>
         /// <param name="networks">Scan results.</param>
         /// <param name="band">The band; only 2.4 and 5 GHz get suggestions.</param>
-        /// <param name="ownFamilies">The user's networks.</param>
+        /// <param name="ownFamilies">Own network families.</param>
         /// <returns>The quietest channel, or null for other bands.</returns>
         public static ChannelScore? Quietest(IReadOnlyList<NetworkData> networks, WifiFrequencyBand band, IReadOnlyCollection<string> ownFamilies)
         {
@@ -157,21 +150,18 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Whether a scan result belongs to the user's own networks.
+        /// Whether a scan result belongs to one of the own networks.
         /// </summary>
         /// <param name="network">The scan result.</param>
-        /// <param name="ownFamilies">The user's networks.</param>
-        /// <returns>True for the user's own access points.</returns>
+        /// <param name="ownFamilies">Own network families.</param>
+        /// <returns>True for an own access point.</returns>
         public static bool IsOwn(NetworkData network, IReadOnlyCollection<string> ownFamilies)
         {
             return (FamilyOf(network.Ssid) is { Length: > 0 } family) && ownFamilies.Contains(family);
         }
 
         /// <summary>
-        /// The user's networks, by family name: the one they are connected to, and any other name
-        /// the same router broadcasts, such as "flyoderr_2" beside "flyoderr_5". Those share
-        /// nothing in their names a rule could rely on, but the router gives its networks
-        /// neighbouring addresses.
+        /// Returns the family names of the connected network and its router's other networks.
         /// </summary>
         /// <param name="ssid">The connected network's name.</param>
         /// <param name="bssid">The connected access point, when the platform reports it.</param>
@@ -205,7 +195,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Runs the rules against known cases. Called at startup in Debug builds.
+        /// Checks the rules against known cases in Debug builds.
         /// </summary>
         [Conditional("DEBUG")]
         public static void SelfCheck()
@@ -228,14 +218,13 @@ namespace PingMyNetwork.Helper.Utilities
                 new() { Ssid = "C", FrequencyBand = WifiFrequencyBand.Band2_4GHz, ChannelNumber = 1, RssiDbm = -55 },
             ];
 
-            // Our own network does not count against our channel.
+            // Own network is excluded.
             ChannelScore own = Score(scan, WifiFrequencyBand.Band2_4GHz, 6, ["home"]);
             Debug.Assert(own.Overlapping == 2);
 
-            // Channel 1 has a strong neighbour and 11 only a partial overlap from 7, so 11 wins.
             Debug.Assert(Quietest(scan, WifiFrequencyBand.Band2_4GHz, ["home"])?.Channel == 11);
 
-            // The router's other network counts as the user's, whatever its name.
+            // Same router, different name.
             List<NetworkData> router =
             [
                 new() { Ssid = "flyoderr_2", Bssid = "D8:B0:20:B7:0C:6C", FrequencyBand = WifiFrequencyBand.Band2_4GHz },

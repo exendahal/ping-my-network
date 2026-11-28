@@ -145,7 +145,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Pings until the count is reached or the user stops.
+        /// Pings until the count is reached or stopped.
         /// </summary>
         /// <param name="token">Cancelled on stop.</param>
         /// <returns>A task that completes when pinging ends.</returns>
@@ -176,7 +176,7 @@ namespace PingMyNetwork.ViewModels
 
                 if (!Succeeded(response))
                 {
-                    // A name that does not resolve fails every time; carrying on would only repeat it.
+                    // An unresolvable name fails every time, so stop.
                     return;
                 }
 
@@ -222,8 +222,7 @@ namespace PingMyNetwork.ViewModels
         /// </summary>
         private void Publish()
         {
-            // A new list each time: the chart redraws when the property changes, and must never see
-            // the list being edited underneath it.
+            // A new list so the chart redraws and never sees it mid-edit.
             Samples = [.. _Samples];
 
             double lossPercent = _Sent == 0 ? 0 : 100.0 * (_Sent - _Replies.Count) / _Sent;

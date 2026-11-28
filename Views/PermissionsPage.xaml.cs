@@ -4,7 +4,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// What the app asks for and why, pushed on top of Home on first launch and from Settings.
+    /// Lists the permissions the app uses and why.
     /// </summary>
     public partial class PermissionsPage : ContentPage
     {
@@ -35,7 +35,7 @@ namespace PingMyNetwork.Views
         #region Methods
 
         /// <summary>
-        /// Checks every item, and again whenever the user comes back from system settings.
+        /// Checks every item, and again when the app resumes.
         /// </summary>
         protected override void OnAppearing()
         {
@@ -50,8 +50,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Stops listening once the page is gone. Leaving counts as having seen the screen, so it
-        /// is not shown again on the next launch.
+        /// Stops listening and marks the screen as seen.
         /// </summary>
         protected override void OnDisappearing()
         {

@@ -4,24 +4,11 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!--
-        Every colour in the app, each with a Light and a Dark value. Change one here and it
-        changes everywhere: XAML binds these keys, and code reads them through StatusPalette and
-        ResourceLookup. The accent below is the app's primary colour; Muted is secondary text.
-    -->
-
-    <!--
-        Apple's semantic system colours, used verbatim so the app reads as native on iOS and
-        consistent everywhere else. These replace the values sampled from the /preview comps:
-        the previews used a warm bone surface, the Human Interface Guidelines use the neutral
-        grouped-background greys below.
-    -->
-
     <!--  systemGroupedBackground  -->
     <Color x:Key="PageLight">#F2F2F7</Color>
     <Color x:Key="PageDark">#000000</Color>
 
-    <!--  secondarySystemGroupedBackground: the colour cards sit in.  -->
+    <!--  secondarySystemGroupedBackground  -->
     <Color x:Key="SurfaceLight">#FFFFFF</Color>
     <Color x:Key="SurfaceDark">#1C1C1E</Color>
 
@@ -33,57 +20,43 @@
     <Color x:Key="OnSurfaceLight">#000000</Color>
     <Color x:Key="OnSurfaceDark">#FFFFFF</Color>
 
-    <!--  secondaryLabel, flattened to opaque against its own background.  -->
+    <!--  secondaryLabel, made opaque.  -->
     <Color x:Key="MutedLight">#6C6C70</Color>
     <Color x:Key="MutedDark">#98989E</Color>
 
-    <!--  tertiaryLabel, for captions that must recede further.  -->
+    <!--  tertiaryLabel  -->
     <Color x:Key="CaptionLight">#8E8E93</Color>
     <Color x:Key="CaptionDark">#8E8E93</Color>
 
-    <!--  systemGray5: unfilled gauge and meter track.  -->
+    <!--  systemGray5  -->
     <Color x:Key="TrackLight">#E5E5EA</Color>
     <Color x:Key="TrackDark">#2C2C2E</Color>
 
-    <!--  systemGray6: the faint rail behind skeletons.  -->
+    <!--  systemGray6  -->
     <Color x:Key="RailLight">#F2F2F7</Color>
     <Color x:Key="RailDark">#2C2C2E</Color>
 
-    <!--  The shimmer passing over a skeleton placeholder, one step above the track.  -->
     <Color x:Key="ShimmerLight">#F2F2F7</Color>
     <Color x:Key="ShimmerDark">#3A3A3C</Color>
 
-    <!--  Disabled controls and their text.  -->
     <Color x:Key="DisabledLight">#ACACAC</Color>
     <Color x:Key="DisabledDark">#48484A</Color>
 
-    <!--  Drop shadows, in both themes.  -->
     <Color x:Key="ShadowColor">#000000</Color>
 
-    <!--
-        The app's tint colour. The Human Interface Guidelines want one stable accent for selection
-        and for interactive text, rather than a colour that changes with the data, so the tab bar
-        and rail use this while the gauge and the meters keep their air quality band colour.
-    -->
     <Color x:Key="AccentLight">#248A3D</Color>
     <Color x:Key="AccentDark">#30D158</Color>
 
-    <!--  Text and icons on a filled accent, such as the primary button.  -->
     <Color x:Key="OnAccentLight">#FFFFFF</Color>
     <Color x:Key="OnAccentDark">#000000</Color>
 
-    <!--
-        Popup tokens, from "Popup patterns - implementation spec". Popups keep their own set
-        because they float: in dark a popup surface has to be lighter than the page it sits on,
-        which the app's own true-black surfaces deliberately are not. Nothing outside a popup
-        reads these.
-    -->
+    <!--  Popup tokens. Only popups read these.  -->
 
-    <!--  popup.surface: lifts off the page, which is #F7F6F3 light and near-black dark.  -->
+    <!--  popup.surface  -->
     <Color x:Key="PopupSurfaceLight">#FFFFFF</Color>
     <Color x:Key="PopupSurfaceDark">#17191B</Color>
 
-    <!--  popup.border: required on every surface in dark, optional on a dialog in light.  -->
+    <!--  popup.border  -->
     <Color x:Key="PopupBorderLight">#E8E6E1</Color>
     <Color x:Key="PopupBorderDark">#26292C</Color>
 
@@ -91,23 +64,22 @@
     <Color x:Key="PopupDividerLight">#EEECE7</Color>
     <Color x:Key="PopupDividerDark">#24282A</Color>
 
-    <!--  A nested group is one step lighter than the popup in dark.  -->
     <Color x:Key="PopupGroupLight">#FFFFFF</Color>
     <Color x:Key="PopupGroupDark">#1E2123</Color>
 
-    <!--  popup.rowSelected: darker than the surface in dark, so it does not read as elevation.  -->
+    <!--  popup.rowSelected  -->
     <Color x:Key="PopupRowSelectedLight">#F0F6F3</Color>
     <Color x:Key="PopupRowSelectedDark">#16251E</Color>
 
-    <!--  popup.scrim: a dark page needs the heavier one, having less contrast to gain.  -->
+    <!--  popup.scrim  -->
     <Color x:Key="PopupScrimLight">#6B121416</Color>
     <Color x:Key="PopupScrimDark">#94000000</Color>
 
-    <!--  accent: fills and strokes.  -->
+    <!--  accent  -->
     <Color x:Key="PopupAccentLight">#2F8F63</Color>
     <Color x:Key="PopupAccentDark">#4FAE7F</Color>
 
-    <!--  accent.onLight: accent text and icons, which need more contrast than a fill.  -->
+    <!--  accent.onLight  -->
     <Color x:Key="PopupAccentTextLight">#1E6A47</Color>
     <Color x:Key="PopupAccentTextDark">#7CC49E</Color>
 
@@ -115,37 +87,28 @@
     <Color x:Key="PopupDangerLight">#A83232</Color>
     <Color x:Key="PopupDangerDark">#E06B6B</Color>
 
-    <!--  Primary text. Off-white in dark: pure white on near-black halates.  -->
     <Color x:Key="PopupTextLight">#16181A</Color>
     <Color x:Key="PopupTextDark">#F2F1EE</Color>
 
-    <!--  Secondary text  -->
     <Color x:Key="PopupText2Light">#5C6166</Color>
     <Color x:Key="PopupText2Dark">#9AA0A6</Color>
 
-    <!--  Tertiary and footnote  -->
     <Color x:Key="PopupText3Light">#8B9096</Color>
     <Color x:Key="PopupText3Dark">#7C8288</Color>
 
-    <!--  Icon default, accent when a row is selected.  -->
     <Color x:Key="PopupIconLight">#6B7075</Color>
     <Color x:Key="PopupIconDark">#9AA0A6</Color>
 
-    <!--  The grab handle, which is the same in both themes.  -->
     <Color x:Key="PopupHandleLight">#DCD9D2</Color>
     <Color x:Key="PopupHandleDark">#3A3E42</Color>
 
-    <!--  The filled primary action on a sheet.  -->
     <Color x:Key="PopupPrimaryLight">#16181A</Color>
     <Color x:Key="PopupPrimaryDark">#F2F1EE</Color>
 
     <Color x:Key="PopupOnPrimaryLight">#FFFFFF</Color>
     <Color x:Key="PopupOnPrimaryDark">#16181A</Color>
 
-    <!--
-        Status colours, the same values as StatusPalette in code. Light values are the
-        accessible variants that reach 3:1 on a light surface.
-    -->
+    <!--  Status colours. Keep in sync with StatusPalette.  -->
     <Color x:Key="StatusGoodLight">#248A3D</Color>
     <Color x:Key="StatusGoodDark">#30D158</Color>
     <Color x:Key="StatusFairLight">#8A6D00</Color>
@@ -157,10 +120,8 @@
     <Color x:Key="StatusNoticeLight">#A05A00</Color>
     <Color x:Key="StatusNoticeDark">#FFB340</Color>
 
-    <!--  Soft fills behind status text: mostly the card colour, tinted towards the status.  -->
     <Color x:Key="NoticeTintLight">#F8EEDF</Color>
     <Color x:Key="NoticeTintDark">#3A2E1A</Color>
-    <!--  Pointer-over fill for tappable cards and rows on desktop.  -->
     <Color x:Key="HoverLight">#F2F2F7</Color>
     <Color x:Key="HoverDark">#2C2C2E</Color>
 

@@ -3,8 +3,7 @@ using PingMyNetwork.Helper.Enums;
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// The user's choices from Settings, kept in Preferences so Android Auto Backup and the iOS
-    /// backup restore them with everything else.
+    /// Settings values stored in Preferences.
     /// </summary>
     public static class AppSettings
     {
@@ -30,8 +29,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Whether to use the system's accent colour (Material You, the Windows accent) instead
-        /// of the app's green.
+        /// Whether to use the system accent colour instead of the app's green.
         /// </summary>
         public static bool UseSystemColors
         {
@@ -40,8 +38,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Whether to notify when an unknown device joins the network. Off until the user turns it
-        /// on, for privacy.
+        /// Whether to notify when an unknown device joins the network.
         /// </summary>
         public static bool AreAlertsOn
         {
@@ -50,8 +47,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Whether to notify again when a device still not marked as known comes back after a
-        /// while away. Off by default: a family phone would alert every time it got home.
+        /// Whether to notify when an unknown device returns after being away.
         /// </summary>
         public static bool AreReturnAlertsOn
         {
@@ -60,7 +56,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Whether the first-run permissions screen has been through.
+        /// Whether the first-run permissions screen has been completed.
         /// </summary>
         public static bool IsOnboarded
         {

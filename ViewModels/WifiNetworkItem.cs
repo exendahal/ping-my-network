@@ -4,8 +4,7 @@ using PingMyNetwork.Helper.Enums;
 namespace PingMyNetwork.ViewModels
 {
     /// <summary>
-    /// One network name in the All networks list, formatted for display. Immutable, so an unchanged
-    /// row compares equal and is left alone when the list refreshes.
+    /// One network name in the All networks list.
     /// </summary>
     /// <param name="Key">The network name, which identifies the row.</param>
     /// <param name="Name">What to show as the name.</param>

@@ -5,11 +5,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:util="clr-namespace:PingMyNetwork.Helper.Utilities">
 
-    <!--
-        One row of an inset grouped list, the shape the Human Interface Guidelines use for device
-        and preference screens: a leading label, a trailing value or switch, and a chevron only
-        when tapping the row actually leads somewhere.
-    -->
     <Grid
         Padding="16,0"
         ColumnDefinitions="Auto,*,Auto,Auto"

@@ -6,10 +6,6 @@
     xmlns:res="clr-namespace:PingMyNetwork.Resources.Strings"
     xmlns:util="clr-namespace:PingMyNetwork.Helper.Utilities">
 
-    <!--
-        A floating capsule rather than a bar welded to the bottom edge (from sill_app). It overlays
-        the content, so every page leaves bottom padding for it. Each item's ClassId is its route.
-    -->
     <Border
         Margin="{StaticResource TabBarMargin}"
         Padding="6,8"

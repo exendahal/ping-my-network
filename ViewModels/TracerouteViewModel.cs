@@ -85,7 +85,7 @@ namespace PingMyNetwork.ViewModels
             HasResults = true;
             Summary = NetworkFormat.Text(AppResources.TracerouteRunningFormat, host);
 
-            // Created here, on the UI thread, so each hop is reported back on it.
+            // Created on the UI thread, so hops arrive on it.
             Progress<TracerouteHop> progress = new(hop =>
             {
                 if (!token.IsCancellationRequested)

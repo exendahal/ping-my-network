@@ -1,7 +1,7 @@
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// Shell routes, in one place so the chrome, the shell and the view models agree.
+    /// Shell route names.
     /// </summary>
     public static class Routes
     {
@@ -18,7 +18,7 @@ namespace PingMyNetwork.Helper.Utilities
         public const string NETWORK_DETAILS = "details";
 
         /// <summary>
-        /// Pushed on top of Devices on narrow windows; takes the device's id as "id".
+        /// Device details page; takes the device id as "id".
         /// </summary>
         public const string DEVICE_DETAILS = "device";
 
@@ -28,12 +28,12 @@ namespace PingMyNetwork.Helper.Utilities
         public const string SETTINGS = "settings";
 
         /// <summary>
-        /// Pushed on top of Home on first launch, and from Settings.
+        /// Pushed on top of Home.
         /// </summary>
         public const string PERMISSIONS = "permissions";
 
         /// <summary>
-        /// The tools, each pushed on top of Tools.
+        /// Tool pages, pushed on top of Tools.
         /// </summary>
         public const string TOOL_PING = "ping";
         public const string TOOL_TRACEROUTE = "traceroute";
@@ -44,7 +44,7 @@ namespace PingMyNetwork.Helper.Utilities
         public const string TOOL_SUBNET = "subnet";
 
         /// <summary>
-        /// The top-level destinations in tab order, which is also the order transitions follow.
+        /// The top-level tabs in order.
         /// </summary>
         public static readonly IReadOnlyList<string> TABS = [HOME, DEVICES, WIFI, TOOLS];
 

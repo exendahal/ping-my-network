@@ -6,7 +6,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// Ping: live round trips as a chart, with average, jitter, range and loss.
+    /// Ping tool page.
     /// </summary>
     public partial class PingPage : ToolPage
     {

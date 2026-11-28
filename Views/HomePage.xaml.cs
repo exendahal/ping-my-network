@@ -7,8 +7,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// The Home screen. Code-behind holds only view concerns: status colours and the layout for the
-    /// current width. The gauge animates itself (RingGaugeView).
+    /// The Home screen.
     /// </summary>
     public partial class HomePage : ContentPage
     {
@@ -43,7 +42,7 @@ namespace PingMyNetwork.Views
 
             SizeChanged += (_, _) => ApplyLayout();
 
-            // A tile appearing or disappearing (Wi-Fi only tiles, unknown link speed) re-flows the rest.
+            // Re-flow when a tile is shown or hidden.
             foreach (IView tile in Tiles.Children)
             {
                 ((BindableObject)tile).PropertyChanged += OnTilePropertyChanged;
@@ -73,7 +72,7 @@ namespace PingMyNetwork.Views
             _ViewModel.PropertyChanged += OnViewModelPropertyChanged;
             PaintAll();
 
-            // The page shows what it last knew straight away; fresh data waits for the slide.
+            // Fresh data waits for the slide-in transition.
             await AppShell.WhenSettledAsync();
 
             if (_IsShowing)
@@ -114,7 +113,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Paints every coloured element, for first show and theme changes.
+        /// Paints every coloured element.
         /// </summary>
         private void PaintAll()
         {
@@ -126,8 +125,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Tints the status chip with the status colour. Text stays readable on the tint because
-        /// the tint is mostly the card colour.
+        /// Tints the status chip with the status colour.
         /// </summary>
         private void PaintStatus()
         {
@@ -143,8 +141,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Lays the page out for its width class: tiles under the hero on narrow windows, beside it
-        /// on wide ones, with more tiles per row as space allows.
+        /// Lays the page out for its width class.
         /// </summary>
         private void ApplyLayout()
         {
@@ -153,9 +150,7 @@ namespace PingMyNetwork.Views
 
             PageGrid.Padding = LayoutWidthUtility.PagePadding(windowWidth);
 
-            // The scroll view measures its content with unlimited width on Windows, so labels never
-            // learn how much room they have and a long value pushes its tile wider than the column.
-            // A definite width gives every child a real constraint to truncate against.
+            // Windows measures scroll content with unlimited width; a fixed width lets labels truncate.
             PageGrid.WidthRequest = Math.Min(Width, PageGrid.MaximumWidthRequest);
 
             if (width == _AppliedWidth)
@@ -204,9 +199,7 @@ namespace PingMyNetwork.Views
         }
 
         /// <summary>
-        /// Places the visible tiles left to right, top to bottom, in equal columns, so there is
-        /// never a gap where a hidden tile would have been. The provider tile takes a whole row
-        /// at the end, since provider names are too long for a column.
+        /// Places visible tiles in equal columns, with the provider tile on its own row.
         /// </summary>
         private void ArrangeTiles()
         {
@@ -237,7 +230,7 @@ namespace PingMyNetwork.Views
                 Grid.SetColumn(visible[i], i % _TileColumns);
                 Grid.SetRow(visible[i], i / _TileColumns);
 
-                // A tile alone on the last row spans it, which also gives long values room.
+                // A tile alone on the last row spans it.
                 Grid.SetColumnSpan(visible[i], isAloneOnLastRow ? _TileColumns : 1);
             }
         }

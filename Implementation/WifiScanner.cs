@@ -5,14 +5,10 @@ using PingMyNetwork.Helper.Utilities;
 namespace PingMyNetwork.Implementation
 {
     /// <summary>
-    /// Keeps a live list of the Wi-Fi networks around, while the analyzer is on screen.
+    /// Keeps a live list of nearby Wi-Fi networks.
     /// </summary>
     /// <remarks>
-    /// Built on the library's scan session, which already paces itself to the platform: Android
-    /// allows four fresh scans per two minutes, so the session asks for one every 30 s and reads the
-    /// OS's cached results in between; Windows scans every couple of seconds. Networks appearing and
-    /// leaving arrive as DeviceDiscovered / DeviceLost; ScanResultsAvailable brings the whole list
-    /// with current signal strengths, including scans the OS made by itself (which cost no quota).
+    /// Android throttles apps to four scans per two minutes; the library's session paces itself.
     /// </remarks>
     public sealed class WifiScanner
     {
@@ -43,7 +39,7 @@ namespace PingMyNetwork.Implementation
         #region Events
 
         /// <summary>
-        /// Raised, on any thread, when the list or the scan readiness changes.
+        /// Raised on any thread when the list or scan readiness changes.
         /// </summary>
         public event EventHandler? Changed;
 
@@ -52,7 +48,7 @@ namespace PingMyNetwork.Implementation
         #region Properties
 
         /// <summary>
-        /// Whether this platform can scan for networks at all. iOS cannot.
+        /// Whether this platform can scan for networks.
         /// </summary>
         public static bool IsSupported => OperatingSystem.IsAndroid() || OperatingSystem.IsWindows();
 
@@ -83,7 +79,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Starts scanning. Called when the analyzer appears.
+        /// Starts scanning.
         /// </summary>
         /// <returns>A task that completes once the session has started.</returns>
         public async Task StartAsync()
@@ -107,7 +103,7 @@ namespace PingMyNetwork.Implementation
             _SessionCancel = cancel;
             await _Wifi.StartScanningForDevicesAsync(cancel.Token);
 
-            // The session reports changes from here on; one scan now fills the list straight away.
+            // Fill the list now instead of waiting for the session.
             WifiManagerResponse<List<NetworkData>> first = await _Wifi.ScanWifiNetworksAsync(cancel.Token);
 
             if (first.Data is { } networks)
@@ -117,7 +113,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Stops scanning, so the radio is left alone once the analyzer is closed.
+        /// Stops scanning.
         /// </summary>
         /// <returns>A task that completes once the session has stopped.</returns>
         public async Task StopAsync()
@@ -141,7 +137,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Asks for the permissions scanning needs, then checks readiness again.
+        /// Requests scan permissions and rechecks readiness.
         /// </summary>
         /// <returns>A task that completes once answered.</returns>
         public async Task RequestPermissionsAsync()
@@ -163,15 +159,13 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Checks readiness again when location is switched, and scans straight away once it is
-        /// back on instead of waiting for the next periodic scan.
+        /// Rechecks readiness when location changes and scans if ready.
         /// </summary>
         /// <param name="sender">Unused.</param>
         /// <param name="e">Unused.</param>
         private async void OnLocationChanged(object? sender, EventArgs e)
         {
-            // An event handler: anything thrown here would end the app, so a failed scan is dropped
-            // and the next periodic one tries again.
+            // Async void: an unhandled exception would crash the app.
             try
             {
                 await RefreshAvailabilityAsync();
@@ -195,7 +189,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Takes a full scan result as the new list.
+        /// Replaces the list with a full scan result.
         /// </summary>
         /// <param name="sender">The Wi-Fi manager.</param>
         /// <param name="e">The scan result.</param>
@@ -254,13 +248,12 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Notes the change and tells listeners.
+        /// Records the update time and raises Changed.
         /// </summary>
         private void Touch()
         {
             LastUpdate = DateTimeOffset.Now;
 
-            // A result arriving means scanning works, whatever the last check said.
             if (Availability is WifiScanAvailability.Throttled)
             {
                 Availability = WifiScanAvailability.Ready;
@@ -270,7 +263,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// One entry per access point: the same name on two radios is two entries.
+        /// The key for an access point.
         /// </summary>
         /// <param name="network">The network.</param>
         /// <returns>The key.</returns>

@@ -3,7 +3,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// Subnet calculator: a subnet's range, mask and size.
+    /// Subnet calculator tool page.
     /// </summary>
     public partial class SubnetPage : ToolPage
     {

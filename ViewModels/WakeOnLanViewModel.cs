@@ -10,8 +10,7 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.ViewModels
 {
     /// <summary>
-    /// Wakes a sleeping computer by sending it a magic packet, typed in or picked from the devices
-    /// the app has seen.
+    /// Wakes a computer by sending it a magic packet.
     /// </summary>
     public sealed partial class WakeOnLanViewModel : ToolViewModel
     {
@@ -36,8 +35,7 @@ namespace PingMyNetwork.ViewModels
             _Wifi = wifi;
             _Monitor = monitor;
 
-            // A randomised (private) MAC changes over time, so waking by it rarely works; and the
-            // device the app runs on cannot be asleep.
+            // Skip private MACs, which change, and this device.
             Devices =
             [
                 .. devices.GetDevices()

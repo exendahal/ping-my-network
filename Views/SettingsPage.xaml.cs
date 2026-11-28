@@ -3,7 +3,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// Settings, pushed on top of Home.
+    /// The settings screen.
     /// </summary>
     public partial class SettingsPage : ContentPage
     {
@@ -34,7 +34,7 @@ namespace PingMyNetwork.Views
         #region Methods
 
         /// <summary>
-        /// Opens the permissions screen. The row raises an event rather than taking a command.
+        /// Opens the permissions screen.
         /// </summary>
         /// <param name="sender">The row.</param>
         /// <param name="e">The event data.</param>

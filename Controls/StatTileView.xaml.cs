@@ -1,7 +1,7 @@
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// One figure with its caption and an optional icon, e.g. "Router latency · 2 ms".
+    /// A figure with its caption and an optional icon.
     /// </summary>
     public partial class StatTileView : ContentView
     {
@@ -120,7 +120,7 @@ namespace PingMyNetwork.Controls
         }
 
         /// <summary>
-        /// Repaints the labels, and keeps the pair readable as one phrase to a screen reader.
+        /// Repaints the labels and updates the screen reader description.
         /// </summary>
         /// <param name="bindable">The stat tile.</param>
         /// <param name="oldValue">Unused.</param>

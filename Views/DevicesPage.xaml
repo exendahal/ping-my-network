@@ -11,7 +11,6 @@
     x:DataType="vm:DevicesViewModel"
     ClassId="{x:Static util:Routes.DEVICES}">
 
-    <!--  List on the left; on wide windows, the selected device's details on the right.  -->
     <Grid x:Name="Split" ColumnDefinitions="*">
 
         <Grid
@@ -20,7 +19,6 @@
             RowDefinitions="Auto,*"
             RowSpacing="{StaticResource SpaceM}">
 
-            <!--  Title, summary and the scan button.  -->
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                 <VerticalStackLayout VerticalOptions="Center">
                     <Label
@@ -38,10 +36,6 @@
                             Style="{StaticResource TextLabel}"
                             Text="{Binding Summary}" />
                     </HorizontalStackLayout>
-                    <!--
-                        Whose network this is: a label, not a button, so it never reads as one of
-                        the filter chips below. "Change" is the action, named as one.
-                    -->
                     <HorizontalStackLayout
                         Margin="0,6,0,0"
                         IsVisible="{Binding HasOwnership}"
@@ -83,8 +77,7 @@
             </Grid>
 
 
-            <!--  The list, and the states that stand in for it.  -->
-            <!--  Clipped, so the toolbar sliding away disappears under the title rather than over it.  -->
+            <!--  Clipped so the sliding toolbar hides under the title.  -->
             <Grid
                 Grid.Row="1"
                 IsClippedToBounds="True"
@@ -92,10 +85,6 @@
 
                 <VerticalStackLayout>
 
-                    <!--
-                        A remembered Wi-Fi name on an access point none of its networks has been
-                        seen on: two places can share a name, so the user says which one this is.
-                    -->
                     <Border
                         Margin="0,0,0,12"
                         BackgroundColor="{DynamicResource AccentTint}"
@@ -146,7 +135,6 @@
                         </Grid>
                     </Border>
 
-                    <!--  Asked once per network, after its first scan.  -->
                     <Border
                         Margin="0,0,0,12"
                         BackgroundColor="{DynamicResource AccentTint}"
@@ -195,21 +183,17 @@
                     ItemsSource="{Binding Devices}"
                     Scrolled="OnListScrolled"
                     SelectionMode="None">
-                    <!--
-                        The gap between rows: a bottom margin on Android, where ItemSpacing made
-                        scrolling stutter, but ItemSpacing on Windows, which takes the margin out
-                        of the fixed row height and clips each row's bottom edge.
-                    -->
+                    <!--  Row gap: bottom margin on Android (ItemSpacing stutters), ItemSpacing on Windows (the margin clips the row).  -->
                     <CollectionView.ItemsLayout>
                         <LinearItemsLayout ItemSpacing="{OnPlatform Default=0, WinUI=8}" Orientation="Vertical" />
                     </CollectionView.ItemsLayout>
-                    <!--  Room for the floating toolbar; sized to it in code.  -->
+                    <!--  Sized to the floating toolbar in code.  -->
                     <CollectionView.Header>
                         <BoxView x:Name="ListInset" Color="Transparent" />
                     </CollectionView.Header>
 
                     <CollectionView.ItemTemplate>
-                        <!--  Fixed height and a flat tree: rows stay cheap to recycle while scrolling.  -->
+                        <!--  Fixed height and a flat tree keep rows cheap to recycle.  -->
                         <DataTemplate x:DataType="vm:DeviceItem">
                             <Border
                                 x:Name="Row"
@@ -272,7 +256,6 @@
                                                 </Label.Triggers>
                                             </Label>
                                         </Border>
-                                        <!--  Attention dot: not yet reviewed. The row's screen-reader text says so too.  -->
                                         <Border
                                             BackgroundColor="{AppThemeBinding Light={StaticResource StatusNoticeLight},
                                                                               Dark={StaticResource StatusNoticeDark}}"
@@ -356,7 +339,6 @@
                     </CollectionView.Footer>
                 </CollectionView>
 
-                <!--  First results on their way: placeholder rows in the shape of real ones.  -->
                 <VerticalStackLayout
                     x:Name="SkeletonRows"
                     Grid.Row="1"
@@ -364,7 +346,6 @@
                     Spacing="8"
                     VerticalOptions="Start" />
 
-                <!--  Nothing scanned yet.  -->
                 <VerticalStackLayout
                     x:Name="EmptyState"
                     Grid.Row="1"
@@ -388,7 +369,6 @@
                         Text="{x:Static res:AppResources.DevicesEmptyBody}" />
                 </VerticalStackLayout>
 
-                <!--  Devices exist, but none pass the filter.  -->
                 <VerticalStackLayout
                     x:Name="NoMatchState"
                     Grid.Row="1"
@@ -405,12 +385,7 @@
                         Text="{x:Static res:AppResources.DevicesNoMatchBody}" />
                 </VerticalStackLayout>
 
-                <!--
-                    Search, sort, filters and the review banner, floating over the top of the list.
-                    It moves with the scroll, finger for finger, sliding away going down and back on
-                    the way up (OnListScrolled). It only translates and never resizes, so the list
-                    never re-lays out mid-scroll. The list's header leaves room for it.
-                -->
+                <!--  Floats over the list and slides with the scroll (OnListScrolled). It only translates, so the list never re-lays out.  -->
                 <Grid
                     Grid.Row="1"
                     IsVisible="{Binding IsConnected}"
@@ -422,7 +397,6 @@
                                                           Dark={StaticResource PageDark}}"
                         Spacing="{StaticResource SpaceM}">
 
-                        <!--  Search and sort.  -->
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
                             <Border Padding="12,0" Style="{StaticResource GroupCard}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
@@ -461,7 +435,6 @@
                             </Border>
                         </Grid>
 
-                        <!--  Filters.  -->
                         <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
                             <HorizontalStackLayout x:Name="Chips" Spacing="{StaticResource SpaceS}">
                                 <Button
@@ -492,11 +465,6 @@
                             </HorizontalStackLayout>
                         </ScrollView>
 
-                        <!--
-                            One banner for everything unreviewed, instead of a tag on every row: when
-                            most rows are highlighted, the highlight stops meaning anything. One line,
-                            as the Unknown chip above already reviews; tapping it does the same.
-                        -->
                         <Border
                             Padding="16,4,4,4"
                             IsVisible="{Binding ShowReview}"
@@ -532,7 +500,6 @@
                 </Grid>
             </Grid>
 
-            <!--  No network at all.  -->
             <VerticalStackLayout
                 x:Name="OfflineState"
                 Grid.Row="1"
@@ -556,7 +523,6 @@
             </VerticalStackLayout>
         </Grid>
 
-        <!--  Wide windows: details beside the list.  -->
         <Grid
             x:Name="Pane"
             Grid.Column="1"

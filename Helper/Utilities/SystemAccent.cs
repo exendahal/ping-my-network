@@ -1,16 +1,8 @@
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// The system's own accent colour, for the "Use system colors" setting: Material You on
-    /// Android 12+, the user's accent colour on Windows, and system blue, the default tint, on
-    /// iOS and Mac.
+    /// Applies the system accent colour to the app's Accent resources.
     /// </summary>
-    /// <remarks>
-    /// Screens use the live resources "Accent" and "AccentTint" (DynamicResource), which hold the
-    /// colour for the current theme. <see cref="Apply"/> refreshes them whenever the theme or the
-    /// setting changes, so every screen follows straight away. Code that paints the accent itself
-    /// listens to <see cref="Changed"/>.
-    /// </remarks>
     public static class SystemAccent
     {
         #region Variables
@@ -22,7 +14,7 @@ namespace PingMyNetwork.Helper.Utilities
         #region Events
 
         /// <summary>
-        /// Raised after the accent changed, for code that paints it rather than binding to it.
+        /// Raised after the accent changes.
         /// </summary>
         public static event EventHandler? Changed;
 
@@ -31,13 +23,11 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// Settles the accent: the system's when "Use system colors" is on and the system has one,
-        /// otherwise the app's green, in the shade for the current theme.
+        /// Sets the accent resources to the system or app colour for the current theme.
         /// </summary>
-        /// <param name="app">The application, whose resources are set.</param>
+        /// <param name="app">The application whose resources are set.</param>
         public static void Apply(Application app)
         {
-            // Without overrides, the green from Colors.xaml shows through.
             foreach (string key in KEYS)
             {
                 app.Resources.Remove(key);
@@ -46,7 +36,7 @@ namespace PingMyNetwork.Helper.Utilities
             bool useSystem = AppSettings.UseSystemColors;
 
 #if DEBUG
-            // Store screenshots show the brand green, whatever this PC's accent is.
+            // Demo screenshots always use the brand green.
             useSystem &= !Implementation.DemoWifiService.IsOn;
 #endif
 
@@ -55,7 +45,6 @@ namespace PingMyNetwork.Helper.Utilities
                 app.Resources["AccentLight"] = light;
                 app.Resources["AccentDark"] = dark;
 
-                // The soft fills behind accent icons are the accent faintly over the card colour.
                 app.Resources["AccentTintLight"] = Blend(light, ResourceLookup.Get("SurfaceLight", Colors.White), 0.12f);
                 app.Resources["AccentTintDark"] = Blend(dark, ResourceLookup.Get("SurfaceDark", Colors.Black), 0.18f);
             }
@@ -71,21 +60,20 @@ namespace PingMyNetwork.Helper.Utilities
         /// <summary>
         /// Whether this device has a system accent to follow.
         /// </summary>
-        /// <returns>True when Apply would change anything.</returns>
+        /// <returns>True when a system accent exists.</returns>
         public static bool IsAvailable()
         {
             return Read() is not null;
         }
 
         /// <summary>
-        /// The system accent for light and dark backgrounds. The light one is dark enough for
-        /// white text on it, and the dark one light enough for black text, as primary buttons need.
+        /// Reads the system accent shades for light and dark themes.
         /// </summary>
         /// <returns>The pair, or null when the system has no accent of its own.</returns>
         private static (Color Light, Color Dark)? Read()
         {
 #if ANDROID
-            // Material You: the wallpaper-based palette, Android 12 and later.
+            // Material You needs Android 12.
             if (!OperatingSystem.IsAndroidVersionAtLeast(31))
             {
                 return null;
@@ -103,7 +91,7 @@ namespace PingMyNetwork.Helper.Utilities
                 FromWindows(settings.GetColorValue(Windows.UI.ViewManagement.UIColorType.AccentDark1)),
                 FromWindows(settings.GetColorValue(Windows.UI.ViewManagement.UIColorType.AccentLight2)));
 #elif IOS || MACCATALYST
-            // iOS lets users pick no accent; the system's own tint is system blue.
+            // iOS has no user accent, so use system blue.
             UIKit.UIColor tint = UIKit.UIColor.SystemBlue;
 
             return (

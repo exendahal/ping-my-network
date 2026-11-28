@@ -4,13 +4,8 @@ using PingMyNetwork.Helper.Utilities;
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// The most recent pings as bars, newest on the right. A lost ping is a full-height faint bar
-    /// in the "bad" colour, so gaps stand out instead of reading as a very fast reply.
+    /// Draws recent pings as bars, with lost pings as faint full-height bars.
     /// </summary>
-    /// <remarks>
-    /// The scale follows the slowest reply on screen, never dropping below <see cref="MIN_SCALE_MS"/>,
-    /// so a quiet LAN still shows variation without one spike flattening everything for good.
-    /// </remarks>
     public sealed class LatencyChartDrawable : IDrawable
     {
         #region Variables
@@ -21,7 +16,7 @@ namespace PingMyNetwork.Controls
         public const int CAPACITY = 60;
 
         /// <summary>
-        /// Fewest bar slots, so a short run of 4 pings still has reasonably slim bars.
+        /// Minimum number of bar slots.
         /// </summary>
         private const int MIN_SLOTS = 20;
 
@@ -82,7 +77,7 @@ namespace PingMyNetwork.Controls
 
                 if (Samples[i] is long milliseconds)
                 {
-                    // Even a 0 ms reply gets a sliver, so it reads as "answered".
+                    // Minimum height so a 0 ms reply is still visible.
                     float height = Math.Max(2f, (dirtyRect.Height - 2) * milliseconds / scale);
 
                     canvas.FillColor = StatusPalette.For(NetworkFormat.LatencyLevel(milliseconds));

@@ -37,8 +37,7 @@ namespace PingMyNetwork.ViewModels
         {
             _Wifi = wifi;
 
-            // The app knows the network's DNS server even where the platform hides it from .NET
-            // (Android), so it is passed explicitly rather than left to the library's fallback.
+            // Passed explicitly because Android hides the DNS server from .NET.
             _NetworkServer = monitor.Current.DnsServers.FirstOrDefault(server => server.Contains('.'));
 
             ServerPlaceholder = _NetworkServer is null
@@ -144,7 +143,7 @@ namespace PingMyNetwork.ViewModels
                 return;
             }
 
-            // Mail servers are tried lowest preference first, so list them that way.
+            // List MX records by preference.
             foreach (DnsRecord record in result.Records.OrderBy(record => record.Type == DnsRecordType.Mx ? int.Parse(record.Value.Split(' ')[0]) : 0))
             {
                 Records.Add(new ResultRow(

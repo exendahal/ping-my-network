@@ -77,7 +77,7 @@ namespace PingMyNetwork.ViewModels
         #region Methods
 
         /// <summary>
-        /// Recalculates on every keystroke; it is a few integer operations.
+        /// Recalculates on every keystroke.
         /// </summary>
         /// <param name="value">The new input.</param>
         partial void OnInputChanged(string value)
@@ -114,8 +114,7 @@ namespace PingMyNetwork.ViewModels
         {
             await Clipboard.Default.SetTextAsync(row.Value);
 
-            // Android 13 and later show their own preview of what was copied; a second notice
-            // would only repeat it.
+            // Android 13+ shows its own copy preview.
             if (OperatingSystem.IsAndroidVersionAtLeast(33))
             {
                 return;

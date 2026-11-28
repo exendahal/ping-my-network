@@ -3,7 +3,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Views
 {
     /// <summary>
-    /// A tool's screen, pushed on top of Tools. Whatever the tool is doing stops when it closes.
+    /// Base page for a tool screen.
     /// </summary>
     public abstract class ToolPage : ContentPage
     {
@@ -32,7 +32,7 @@ namespace PingMyNetwork.Views
         #region Methods
 
         /// <summary>
-        /// Stops a ping, trace or check still running, so it does not carry on unseen.
+        /// Stops any ping, trace or check still running.
         /// </summary>
         protected override void OnDisappearing()
         {
@@ -40,8 +40,7 @@ namespace PingMyNetwork.Views
 
             _Tool?.Stop();
 
-            // A field still focused as the page leaves keeps Android's keyboard open over the
-            // screen underneath.
+            // A focused field keeps the Android keyboard open after the page leaves.
             foreach (InputView field in this.GetVisualTreeDescendants().OfType<InputView>().Where(view => view.IsFocused))
             {
                 _ = field.HideSoftInputAsync(CancellationToken.None);

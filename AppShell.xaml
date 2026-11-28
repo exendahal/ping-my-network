@@ -11,11 +11,7 @@
     BackgroundColor="{AppThemeBinding Light={StaticResource PageLight},
                                       Dark={StaticResource PageDark}}">
 
-    <!--
-        SimpleShell rather than the built-in Shell (from sill_app). The navigation chrome lives in
-        SimpleShell.Content as one instance that survives every route change, while the built-in
-        Shell made each page carry its own copy and rebuilt it on every switch, which flickered.
-    -->
+    <!--  SimpleShell keeps one copy of the navigation chrome; the built-in Shell rebuilt it per route and flickered.  -->
 
     <ShellContent
         Title="{x:Static res:AppResources.TabHome}"
@@ -37,11 +33,9 @@
         ContentTemplate="{DataTemplate views:ToolsPage}"
         Route="{x:Static util:Routes.TOOLS}" />
 
-    <!--  Visual structure: the pages are hosted here, with the navigation drawn over them.  -->
     <simpleShell:SimpleShell.Content>
         <Grid ColumnDefinitions="Auto,*">
 
-            <!--  Wide windows navigate from a rail; narrow ones use the floating bar below.  -->
             <controls:SideRail
                 x:Name="Rail"
                 Grid.Column="0"
@@ -49,7 +43,6 @@
 
             <simpleShell:SimpleNavigationHost Grid.Column="1" />
 
-            <!--  Floats over the page content, which leaves room for it.  -->
             <controls:BottomTabBar
                 x:Name="TabBar"
                 Grid.Column="1"

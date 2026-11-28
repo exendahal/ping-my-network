@@ -100,7 +100,7 @@ namespace PingMyNetwork.ViewModels
         #region Methods
 
         /// <summary>
-        /// Checks again, e.g. after the user comes back from system settings.
+        /// Checks the permission again.
         /// </summary>
         /// <returns>A task that completes once checked.</returns>
         public async Task RefreshAsync()

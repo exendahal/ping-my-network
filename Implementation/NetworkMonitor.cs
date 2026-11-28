@@ -10,21 +10,17 @@ using PingMyNetwork.Models;
 namespace PingMyNetwork.Implementation
 {
     /// <summary>
-    /// Keeps one up-to-date picture of the current connection for every screen that shows it.
+    /// Tracks the current connection and publishes snapshots of it.
     /// </summary>
     /// <remarks>
-    /// A refresh publishes in stages, so the screen fills in as answers arrive instead of waiting
-    /// for the slowest one: the connection itself first (no network round trip), then whether the
-    /// internet is reachable, then router latency and, where the platform only reports band and
-    /// channel from a scan, the scan result. A newer refresh cancels an older one, so a stale
-    /// answer never overwrites a fresh one.
+    /// A refresh publishes in stages; a newer refresh cancels an older one.
     /// </remarks>
     public sealed class NetworkMonitor
     {
         #region Variables
 
         /// <summary>
-        /// How long to wait for a burst of change events to settle before refreshing once.
+        /// Debounce delay for bursts of change events.
         /// </summary>
         private const int DEBOUNCE_MS = 300;
 
@@ -34,13 +30,12 @@ namespace PingMyNetwork.Implementation
         private const int GATEWAY_PING_COUNT = 3;
 
         /// <summary>
-        /// Cloudflare's own description of the caller: provider, public address, city. The speed
-        /// test already uses Cloudflare, so the provider lookup adds no new third party.
+        /// Cloudflare endpoint that reports the caller's provider and public address.
         /// </summary>
         private static readonly Uri PROVIDER_URI = new("https://speed.cloudflare.com/meta");
 
         /// <summary>
-        /// For the provider lookup. One client for the app's life, as HttpClient intends.
+        /// Shared client for the provider lookup.
         /// </summary>
         private static readonly HttpClient _Http = CreateHttpClient();
 
@@ -48,8 +43,7 @@ namespace PingMyNetwork.Implementation
         private readonly object _Gate = new();
 
         /// <summary>
-        /// The last provider lookup and the network it was for, so a refresh on the same network
-        /// does not ask again.
+        /// The last provider lookup and the network it was for.
         /// </summary>
         private (string Network, string? Provider, string? PublicIp)? _ProviderCache;
 
@@ -75,7 +69,7 @@ namespace PingMyNetwork.Implementation
         #region Events
 
         /// <summary>
-        /// Raised, on a background thread, whenever the snapshot changes.
+        /// Raised on a background thread when the snapshot changes.
         /// </summary>
         public event EventHandler<NetworkSnapshot>? SnapshotChanged;
 
@@ -117,19 +111,16 @@ namespace PingMyNetwork.Implementation
             _Wifi.WifiNetworkChanged += OnConnectionChanged;
             _Wifi.WifiStateChanged += OnConnectionChanged;
 
-            // Location decides whether the Wi-Fi name and access point can be read at all.
             LocationAccess.Changed += OnConnectionChanged;
 
-            // Signal is the one reading that changes constantly, so it updates in place rather than
-            // triggering a full refresh. On Windows subscribing starts a 5 s poll, which is why the
-            // monitor stops when the app goes to the background.
+            // On Windows this subscription starts a 5 s poll.
             _Wifi.SignalStrengthChanged += OnSignalChanged;
 
             Refresh();
         }
 
         /// <summary>
-        /// Stops listening, so nothing polls while the app is in the background.
+        /// Stops listening for changes.
         /// </summary>
         public void Stop()
         {
@@ -162,8 +153,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Takes a fresh snapshot and waits for every stage, for callers with no screen to fill in
-        /// as answers arrive, such as the background check.
+        /// Takes a fresh snapshot and waits for every stage.
         /// </summary>
         /// <returns>A task that completes once the snapshot is complete.</returns>
         public Task RefreshNowAsync()
@@ -172,7 +162,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Refreshes after a change event, once the burst it belongs to has settled.
+        /// Refreshes after a debounced change event.
         /// </summary>
         /// <param name="sender">The Wi-Fi manager, or null for a location change.</param>
         /// <param name="e">Unused.</param>
@@ -200,7 +190,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Runs one staged refresh, cancelling whichever refresh was still running.
+        /// Runs one staged refresh, cancelling any running one.
         /// </summary>
         /// <param name="debounce">Whether to wait for related events to settle first.</param>
         /// <returns>A task that completes when every stage has published or been cancelled.</returns>
@@ -209,8 +199,7 @@ namespace PingMyNetwork.Implementation
             CancellationTokenSource cancel = new();
             CancellationToken token = cancel.Token;
 
-            // ponytail: superseded sources are cancelled but not disposed. Without a timeout they
-            // hold nothing unmanaged, and disposing one a running stage still reads would throw.
+            // Not disposed: a running stage may still read the token.
             lock (_Gate)
             {
                 _RefreshCancel?.Cancel();
@@ -224,7 +213,7 @@ namespace PingMyNetwork.Implementation
                     await Task.Delay(DEBOUNCE_MS, token);
                 }
 
-                // Off the UI thread: on Windows the library reads the connection synchronously.
+                // On Windows the library reads the connection synchronously.
                 NetworkSnapshot snapshot = await Task.Run(() => ReadConnectionAsync(token), token);
 
                 Update(_ => snapshot, token);
@@ -245,12 +234,12 @@ namespace PingMyNetwork.Implementation
             }
             catch (OperationCanceledException)
             {
-                // A newer refresh took over; it publishes instead.
+                // Superseded by a newer refresh.
             }
         }
 
         /// <summary>
-        /// Reads the connection itself: transport, addresses and Wi-Fi details. No network traffic.
+        /// Reads the transport, addresses and Wi-Fi details.
         /// </summary>
         /// <param name="token">Cancels the read.</param>
         /// <returns>A snapshot whose status is still Checking.</returns>
@@ -296,7 +285,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Builds a snapshot from what the library reports for the Wi-Fi connection.
+        /// Builds a snapshot from the library's Wi-Fi data.
         /// </summary>
         /// <param name="data">The library's network data.</param>
         /// <returns>The snapshot.</returns>
@@ -333,15 +322,10 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Builds a snapshot from the operating system's interface list, for links the library
-        /// does not describe (Ethernet and mobile data) or when it could not read the Wi-Fi link.
+        /// Builds a snapshot from the OS interface list.
         /// </summary>
-        /// <remarks>
-        /// ponytail: app-side because the library's GetNetworkInfoAsync only covers Wi-Fi. Move it
-        /// into the library when it learns to describe Ethernet, so every app gets it.
-        /// </remarks>
         /// <param name="type">The transport that is up.</param>
-        /// <returns>The snapshot, with addresses when an interface with a router was found.</returns>
+        /// <returns>The snapshot.</returns>
         private static NetworkSnapshot FromInterface(NetworkConnectionType type)
         {
             NetworkSnapshot snapshot = new() { ConnectionType = type };
@@ -356,8 +340,7 @@ namespace PingMyNetwork.Implementation
             }
             catch (Exception exception) when (exception is NetworkInformationException or PlatformNotSupportedException)
             {
-                // Some Android versions refuse the interface list, and Android has no gateway list
-                // at all (GatewayAddresses throws there); the transport alone still shows.
+                // Some Android versions refuse the interface list or throw on GatewayAddresses.
                 return snapshot;
             }
 
@@ -400,12 +383,8 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// The Wi-Fi adapter's negotiated speed from the operating system, for platforms where the
-        /// library does not report it (Windows).
+        /// The Wi-Fi adapter's link speed from the OS.
         /// </summary>
-        /// <remarks>
-        /// ponytail: app-side for now; belongs in the library's Windows GetNetworkInfoAsync.
-        /// </remarks>
         /// <returns>Speed in Mbps, or null when unknown.</returns>
         private static int? WirelessLinkSpeed()
         {
@@ -424,7 +403,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Whether an interface is up and has a router, which is what makes it the active link.
+        /// Whether an interface is up and has an IPv4 gateway.
         /// </summary>
         /// <param name="adapter">The interface.</param>
         /// <returns>True when it carries traffic off the device.</returns>
@@ -438,7 +417,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Whether an interface is of the kind the platform says is connected.
+        /// Whether an interface matches the connected transport.
         /// </summary>
         /// <param name="adapter">The interface.</param>
         /// <param name="type">The transport reported as connected.</param>
@@ -483,7 +462,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Works out whether the internet is reachable, and if not, whether a sign-in page is why.
+        /// Checks internet reachability and captive portals.
         /// </summary>
         /// <param name="token">Cancels the check.</param>
         /// <returns>Online, CaptivePortal or NoInternet.</returns>
@@ -517,7 +496,7 @@ namespace PingMyNetwork.Implementation
             {
                 WifiManagerResponse<PingStatistics> ping = await _Wifi.PingAsync(gateway, GATEWAY_PING_COUNT, token);
 
-                // A router that ignores ping is common and not a fault; the tile then shows a dash.
+                // Many routers ignore ping.
                 average = ping.Data is { Received: > 0 } ? ping.Data.AverageMs : null;
             }
 
@@ -525,9 +504,7 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// Fills in band, channel, standard and strength from a scan, on platforms that only report
-        /// them there (Windows). The strongest access point with the same name is taken as the one
-        /// this device is on.
+        /// Fills in band, channel and signal from a scan when the connection info lacks them.
         /// </summary>
         /// <param name="snapshot">The connection as first read.</param>
         /// <param name="token">Cancels the scan.</param>
@@ -577,7 +554,6 @@ namespace PingMyNetwork.Implementation
             string network = $"{snapshot.ConnectionType}|{snapshot.Ssid}|{snapshot.Gateway}";
 
 #if DEBUG
-            // Store screenshots: the real provider and public address stay out of them.
             if (DemoWifiService.IsOn)
             {
                 Update(current => current with { Provider = "Example Broadband", PublicIp = "203.0.113.42" }, token);
@@ -602,7 +578,6 @@ namespace PingMyNetwork.Implementation
                 }
                 catch (Exception exception) when (exception is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException)
                 {
-                    // Nothing to show; the tile stays hidden. A cancelled refresh lands here too.
                     return;
                 }
             }
@@ -611,24 +586,24 @@ namespace PingMyNetwork.Implementation
         }
 
         /// <summary>
-        /// The client for the provider lookup. Cloudflare answers with an empty object unless the
-        /// request says it comes from its speed test page.
+        /// Creates the provider lookup client.
         /// </summary>
         /// <returns>The client.</returns>
         private static HttpClient CreateHttpClient()
         {
             HttpClient client = new() { Timeout = TimeSpan.FromSeconds(8) };
 
+            // Cloudflare returns an empty object without this referrer.
             client.DefaultRequestHeaders.Referrer = new Uri("https://speed.cloudflare.com/");
 
             return client;
         }
 
         /// <summary>
-        /// Replaces the current snapshot and tells listeners, unless the refresh was superseded.
+        /// Replaces the snapshot and raises SnapshotChanged unless cancelled.
         /// </summary>
         /// <param name="change">Builds the new snapshot from the current one.</param>
-        /// <param name="token">The refresh's token; a cancelled refresh publishes nothing.</param>
+        /// <param name="token">The refresh's token.</param>
         private void Update(Func<NetworkSnapshot, NetworkSnapshot> change, CancellationToken token)
         {
             NetworkSnapshot next;

@@ -13,13 +13,8 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.ViewModels
 {
     /// <summary>
-    /// The Wi-Fi analyzer: findings about the user's own Wi-Fi, a signal walk, the channel chart and
-    /// every network around.
+    /// The Wi-Fi analyzer: insights, signal walk, channel chart and nearby networks.
     /// </summary>
-    /// <remarks>
-    /// A singleton, so switching tabs keeps the section, the walk and its saved spots. Updates from
-    /// the scanner and the connection monitor are coalesced into at most one refresh every 500 ms.
-    /// </remarks>
     public sealed partial class WifiViewModel : ObservableObject
     {
         #region Variables
@@ -35,8 +30,7 @@ namespace PingMyNetwork.ViewModels
         private const int WALK_SAMPLE_MS = 1000;
 
         /// <summary>
-        /// A scan reading of the user's own network newer than this beats the monitor's, which on
-        /// Windows only knows signal bars.
+        /// Maximum age of a scan reading that is preferred over the monitor's.
         /// </summary>
         private static readonly TimeSpan SCAN_READING_FRESH = TimeSpan.FromSeconds(10);
 
@@ -123,7 +117,7 @@ namespace PingMyNetwork.ViewModels
         public partial bool HasStatusAction { get; set; }
 
         /// <summary>
-        /// Findings about the user's Wi-Fi, most serious first.
+        /// Findings about the connected Wi-Fi, most serious first.
         /// </summary>
         [ObservableProperty]
         public partial IReadOnlyList<WifiInsight> Insights { get; set; } = [];
@@ -176,7 +170,7 @@ namespace PingMyNetwork.ViewModels
         public partial int? SuggestedChannel { get; set; }
 
         /// <summary>
-        /// The chart in a sentence: where the user is and the quietest channel.
+        /// The chart summarised in one sentence.
         /// </summary>
         [ObservableProperty]
         public partial string ChannelSummary { get; set; } = string.Empty;
@@ -354,7 +348,6 @@ namespace PingMyNetwork.ViewModels
             IsWalking = true;
             WalkButtonText = AppResources.SignalWalkStop;
 
-            // A walk is watched while moving; the screen must not dim halfway through.
             DeviceDisplay.Current.KeepScreenOn = true;
 
             _WalkTimer ??= CreateWalkTimer();
@@ -442,7 +435,7 @@ namespace PingMyNetwork.ViewModels
                 }
                 catch (System.Text.Json.JsonException)
                 {
-                    // An unreadable entry is dropped; the next save replaces it.
+                    // Ignore an unreadable entry.
                 }
             }
 
@@ -450,12 +443,8 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Remembers this network's spots, so a walk can be compared with one made days later.
+        /// Saves this network's spots to preferences.
         /// </summary>
-        /// <remarks>
-        /// ponytail: kept in Preferences per network name, which Android Auto Backup and the iOS
-        /// backup carry with everything else. Moves into a history store when one exists.
-        /// </remarks>
         private void SaveSpots()
         {
             if (_SpotsNetwork is null)
@@ -538,8 +527,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// The best current reading of the connected network: a fresh scan reading where there is
-        /// one (it has dBm on Windows), otherwise the monitor's.
+        /// The connected network's current reading, preferring a fresh scan reading.
         /// </summary>
         /// <param name="connection">The connection.</param>
         /// <returns>Signal percentage and dBm, either of which may be unknown.</returns>
@@ -593,8 +581,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Keeps the scan's reading of the connected network: the strongest access point with its
-        /// name, which on Windows is the only source of dBm.
+        /// Stores the scan's reading of the connected network, the only dBm source on Windows.
         /// </summary>
         /// <param name="connection">The connection.</param>
         /// <param name="networks">The latest scan.</param>
@@ -630,7 +617,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// One line under the title: the connection and the count of networks around.
+        /// Sets the summary line with the connection and the network count.
         /// </summary>
         /// <param name="connection">The connection.</param>
         /// <param name="networks">The latest scan.</param>
@@ -675,7 +662,7 @@ namespace PingMyNetwork.ViewModels
         /// </summary>
         /// <param name="connection">The connection.</param>
         /// <param name="networks">The latest scan.</param>
-        /// <param name="family">The user's networks.</param>
+        /// <param name="family">Names of the own networks.</param>
         private void ApplyChart(NetworkSnapshot connection, List<NetworkData> networks, IReadOnlyCollection<string> family)
         {
             List<WifiFrequencyBand> bands = networks
@@ -685,7 +672,7 @@ namespace PingMyNetwork.ViewModels
                 .Order()
                 .ToList();
 
-            // Follow the user's own band until they pick one, then keep their choice.
+            // Follow the connected band until one is picked.
             if (!_IsChartBandPicked && bands.Contains(connection.Band))
             {
                 ChartBand = connection.Band;
@@ -742,8 +729,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Rebuilds the list of networks: one row per name, the user's own first, then strongest
-        /// first.
+        /// Rebuilds the network list, own network first, then by strength.
         /// </summary>
         /// <param name="connection">The connection.</param>
         /// <param name="networks">The latest scan.</param>
@@ -764,7 +750,7 @@ namespace PingMyNetwork.ViewModels
         /// Formats one network name and its access points as a row.
         /// </summary>
         /// <param name="accessPoints">Every access point with the name.</param>
-        /// <param name="connection">The connection, to mark the user's own network.</param>
+        /// <param name="connection">The connection, to mark the connected network.</param>
         /// <returns>The row.</returns>
         private static WifiNetworkItem ToItem(List<NetworkData> accessPoints, NetworkSnapshot connection)
         {

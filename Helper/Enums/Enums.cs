@@ -1,7 +1,7 @@
 namespace PingMyNetwork.Helper.Enums
 {
     /// <summary>
-    /// How good a reading is. The order matches the status colours in StatusPalette.
+    /// How good a reading is, in the same order as the StatusPalette colours.
     /// </summary>
     public enum StatusLevel
     {
@@ -13,7 +13,7 @@ namespace PingMyNetwork.Helper.Enums
     }
 
     /// <summary>
-    /// What the Home screen leads with: whether this device can actually reach the internet.
+    /// Whether this device can reach the internet.
     /// </summary>
     public enum ConnectionStatus
     {
@@ -26,8 +26,7 @@ namespace PingMyNetwork.Helper.Enums
     }
 
     /// <summary>
-    /// Width classes for responsive layout. Layouts follow window width, not
-    /// device type, so a narrow desktop window gets the phone layout.
+    /// Window width classes for responsive layout.
     /// </summary>
     public enum LayoutWidth
     {
@@ -38,7 +37,7 @@ namespace PingMyNetwork.Helper.Enums
     }
 
     /// <summary>
-    /// What kind of thing a device on the network is, which picks its icon.
+    /// The kind of a device on the network.
     /// </summary>
     public enum DeviceKind
     {

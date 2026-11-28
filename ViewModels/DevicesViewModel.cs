@@ -13,12 +13,6 @@ namespace PingMyNetwork.ViewModels
     /// <summary>
     /// The Devices screen: the list, its filters and search, and the scan.
     /// </summary>
-    /// <remarks>
-    /// A singleton, so switching tabs keeps the list, the filter and a scan in progress. Updates from
-    /// a scan arrive many times a second from background threads; they are coalesced into at most
-    /// one list refresh every 250 ms, and the list is synced in place so rows already on screen are
-    /// never rebuilt.
-    /// </remarks>
     public sealed partial class DevicesViewModel : ObservableObject
     {
         #region Variables
@@ -51,7 +45,6 @@ namespace PingMyNetwork.ViewModels
 
             _Manager.Changed += (_, _) => QueueRefresh();
 
-            // On another network the list starts over, so it scans that network straight away.
             _Manager.NetworkSwitched += (_, _) =>
             {
                 if (_HasScannedThisSession && _Monitor.Current.IsConnected)
@@ -105,8 +98,7 @@ namespace PingMyNetwork.ViewModels
         public partial DeviceItem? SelectedDevice { get; set; }
 
         /// <summary>
-        /// Whether the selected row is highlighted. Only true beside the details pane; on narrow
-        /// windows the details open as their own page and a highlight would just linger.
+        /// Whether the selected row is highlighted, which only happens beside the details pane.
         /// </summary>
         [ObservableProperty]
         public partial bool IsSelectionShown { get; set; }
@@ -160,8 +152,7 @@ namespace PingMyNetwork.ViewModels
         public partial bool ShowSkeleton { get; set; }
 
         /// <summary>
-        /// Whether the list has rows to show. Hidden otherwise, so its footer note does not sit
-        /// under the skeleton or the empty states.
+        /// Whether the list has rows to show.
         /// </summary>
         [ObservableProperty]
         public partial bool HasRows { get; set; }
@@ -179,8 +170,7 @@ namespace PingMyNetwork.ViewModels
         public partial bool ShowNoMatch { get; set; }
 
         /// <summary>
-        /// The remembered networks this one might be, when a known Wi-Fi name is on an access point
-        /// none of them has been seen on.
+        /// Remembered networks this one might be.
         /// </summary>
         [ObservableProperty]
         public partial IReadOnlyList<NetworkChoice> NetworkChoices { get; set; } = [];
@@ -198,7 +188,7 @@ namespace PingMyNetwork.ViewModels
         public partial string WhichNetworkQuestion { get; set; } = string.Empty;
 
         /// <summary>
-        /// Whether to ask if this network is the user's own, after its first scan.
+        /// Whether to ask who owns this network.
         /// </summary>
         [ObservableProperty]
         public partial bool AskOwnership { get; set; }
@@ -210,25 +200,25 @@ namespace PingMyNetwork.ViewModels
         public partial string OwnershipQuestion { get; set; } = string.Empty;
 
         /// <summary>
-        /// "My network" or "Guest network", once the user has said.
+        /// "My network" or "Guest network", once answered.
         /// </summary>
         [ObservableProperty]
         public partial string OwnershipText { get; set; } = string.Empty;
 
         /// <summary>
-        /// A house for the user's own network, a person for a guest network.
+        /// Icon for my network or a guest network.
         /// </summary>
         [ObservableProperty]
         public partial string OwnershipIcon { get; set; } = MaterialIcon.HOME;
 
         /// <summary>
-        /// The switch-over action: "Make guest" on the user's network, "Make mine" on a guest one.
+        /// Label of the action that switches between my network and guest network.
         /// </summary>
         [ObservableProperty]
         public partial string OwnershipChangeText { get; set; } = string.Empty;
 
         /// <summary>
-        /// Whether the user has said whose network this is.
+        /// Whether the network is marked as mine or guest.
         /// </summary>
         [ObservableProperty]
         public partial bool HasOwnership { get; set; }
@@ -240,9 +230,7 @@ namespace PingMyNetwork.ViewModels
         public partial bool HasUnknown { get; set; }
 
         /// <summary>
-        /// Whether to show the review banner. It waits while a question about the network is
-        /// showing: one banner at a time keeps the list on screen, and answering "mine" marks
-        /// every device as known anyway.
+        /// Whether to show the review banner, hidden while a network question shows.
         /// </summary>
         [ObservableProperty]
         public partial bool ShowReview { get; set; }
@@ -254,7 +242,7 @@ namespace PingMyNetwork.ViewModels
         public partial string ReviewTitle { get; set; } = string.Empty;
 
         /// <summary>
-        /// Whether to offer the Unknown filter. Hidden on guest networks, which are not reviewed.
+        /// Whether to offer the Unknown filter, hidden on guest networks.
         /// </summary>
         [ObservableProperty]
         public partial bool ShowUnknownFilter { get; set; } = true;
@@ -349,8 +337,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Answers which network this is: one of the remembered ones, or a different place when
-        /// the id is empty. Then scans it.
+        /// Answers which network this is, then scans it.
         /// </summary>
         /// <param name="id">The remembered network's id, or empty for a different place.</param>
         /// <returns>A task that completes once the scan has started.</returns>
@@ -364,7 +351,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Says this network is the user's own: backed up, and alerts when a device joins.
+        /// Marks this network as mine.
         /// </summary>
         /// <returns>A task that completes once saved.</returns>
         [RelayCommand]
@@ -374,7 +361,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Says this is a guest network: not backed up, no alerts.
+        /// Marks this network as a guest network.
         /// </summary>
         /// <returns>A task that completes once saved.</returns>
         [RelayCommand]
@@ -394,8 +381,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Opens a device: selects it for the wide pane and tells the page, which pushes the details
-        /// page on narrow windows.
+        /// Selects a device and notifies the page.
         /// </summary>
         /// <param name="item">The row.</param>
         private void OpenDevice(DeviceItem item)
@@ -455,7 +441,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Re-filters when the filter, sort or search changes.
+        /// Re-filters when the filter changes.
         /// </summary>
         /// <param name="value">The new filter.</param>
         partial void OnFilterChanged(DeviceFilter value)
@@ -474,7 +460,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Re-filters as the user types.
+        /// Re-filters when the search text changes.
         /// </summary>
         /// <param name="value">The new search text.</param>
         partial void OnSearchTextChanged(string value)
@@ -519,7 +505,6 @@ namespace PingMyNetwork.ViewModels
             HashSet<string> ids = devices.Select(device => device.Id).ToHashSet();
             bool isGuest = _Manager.IsMine == false;
 
-            // On a guest network there is nothing to review, so the Unknown filter goes with it.
             ShowUnknownFilter = !isGuest;
 
             if (isGuest && (Filter == DeviceFilter.Unknown))
@@ -620,8 +605,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Makes the visible list match the wanted order with the fewest moves, so rows on screen
-        /// keep their state and the list does not jump.
+        /// Makes the visible list match the wanted order with the fewest moves.
         /// </summary>
         /// <param name="wanted">The rows in display order.</param>
         private void Sync(List<DeviceItem> wanted)

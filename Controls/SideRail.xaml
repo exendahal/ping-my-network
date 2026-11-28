@@ -6,10 +6,6 @@
     xmlns:res="clr-namespace:PingMyNetwork.Resources.Strings"
     xmlns:util="clr-namespace:PingMyNetwork.Helper.Utilities">
 
-    <!--
-        The wide layout's navigation (from sill_app): the same destinations as the phone tab bar,
-        moved to a rail so the horizontal space goes to content. Each pill's ClassId is its route.
-    -->
     <Grid
         BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight},
                                           Dark={StaticResource SurfaceDark}}"

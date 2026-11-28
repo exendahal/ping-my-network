@@ -4,12 +4,8 @@ using PingMyNetwork.Helper.Enums;
 namespace PingMyNetwork.Models
 {
     /// <summary>
-    /// Everything the app knows about the current connection at one moment.
+    /// An immutable snapshot of the current connection.
     /// </summary>
-    /// <remarks>
-    /// Immutable, so a screen can hold on to one while the monitor builds the next. Addresses are
-    /// kept as display strings because nothing in the app does arithmetic on them.
-    /// </remarks>
     public sealed record NetworkSnapshot
     {
         #region Properties
@@ -30,8 +26,7 @@ namespace PingMyNetwork.Models
         public string? Ssid { get; init; }
 
         /// <summary>
-        /// True when on Wi-Fi but the platform would not say which network, which on Windows means
-        /// the app has no location access.
+        /// Whether the platform withheld the Wi-Fi name.
         /// </summary>
         public bool IsSsidHidden { get; init; }
 

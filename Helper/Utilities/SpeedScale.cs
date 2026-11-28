@@ -4,20 +4,19 @@ using PingMyNetwork.Models;
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// The speed meter's scale: logarithmic, so 5, 50 and 500 Mbps are evenly spaced, and
-    /// auto-ranging, so a multi-gigabit connection steps the top up instead of pinning the needle.
+    /// Logarithmic, auto-ranging scale for the speed meter.
     /// </summary>
     public static class SpeedScale
     {
         #region Variables
 
         /// <summary>
-        /// The tops the scale can range to, in Mbps; every test starts on the first.
+        /// Available scale maximums in Mbps.
         /// </summary>
         private static readonly double[] RANGES = [1000, 2500, 5000, 10000];
 
         /// <summary>
-        /// The marks for each range, chosen so labels never crowd the dial.
+        /// Labelled marks for each range.
         /// </summary>
         private static readonly Dictionary<double, double[]> MARKS = new()
         {
@@ -32,13 +31,12 @@ namespace PingMyNetwork.Helper.Utilities
         #region Methods
 
         /// <summary>
-        /// The top a test starts with.
+        /// The initial scale maximum.
         /// </summary>
         public static double DefaultRange => RANGES[0];
 
         /// <summary>
-        /// The range to show a speed on: the current one while it fits, otherwise the smallest that
-        /// does. Never steps back down during a test, so the dial does not jump around.
+        /// Returns the smallest range that fits the speed, never below the current one.
         /// </summary>
         /// <param name="mbps">The speed.</param>
         /// <param name="current">The range on screen.</param>
@@ -54,7 +52,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Where a speed sits on the dial.
+        /// Returns the position of a speed on the dial.
         /// </summary>
         /// <param name="mbps">The speed.</param>
         /// <param name="range">The top of the scale.</param>
@@ -65,7 +63,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// The labelled marks for a range.
+        /// Returns the labelled marks for a range.
         /// </summary>
         /// <param name="range">The top of the scale.</param>
         /// <returns>The marks.</returns>
@@ -75,7 +73,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// A speed with the precision its size deserves: "0.45", "8.4", "47" or "1,450".
+        /// Formats a speed with precision based on its size.
         /// </summary>
         /// <param name="mbps">The speed.</param>
         /// <returns>The number.</returns>
@@ -90,7 +88,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// A mark's label: "50", or "2.5G" from a gigabit up, which keeps the dial uncrowded.
+        /// Returns a mark label, such as "50" or "2.5G".
         /// </summary>
         /// <param name="mbps">The marked speed.</param>
         /// <returns>The label.</returns>
@@ -100,7 +98,7 @@ namespace PingMyNetwork.Helper.Utilities
         }
 
         /// <summary>
-        /// Checks ranging, placement and formatting at the edges. Called at startup in Debug.
+        /// Checks ranging, placement and formatting in Debug builds.
         /// </summary>
         [Conditional("DEBUG")]
         public static void SelfCheck()

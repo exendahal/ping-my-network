@@ -12,10 +12,6 @@ namespace PingMyNetwork.ViewModels
     /// <summary>
     /// Measures download and upload speed and latency, with a meter that follows the test live.
     /// </summary>
-    /// <remarks>
-    /// The meter's scale (see <see cref="SpeedScale"/>) is logarithmic and steps its top up past a
-    /// gigabit, so neither a slow line nor a multi-gigabit one leaves the needle meaningless.
-    /// </remarks>
     public sealed partial class SpeedTestViewModel : ToolViewModel
     {
         #region Variables
@@ -167,7 +163,6 @@ namespace PingMyNetwork.ViewModels
                 return;
             }
 
-            // The meter settles on the download speed, coloured by what it means.
             double download = result.DownloadMbps;
 
             Level = download >= FAST_MBPS ? StatusLevel.Good : download >= SLOW_MBPS ? StatusLevel.Fair : StatusLevel.Poor;
@@ -207,7 +202,7 @@ namespace PingMyNetwork.ViewModels
                     break;
 
                 case SpeedTestPhase.Upload:
-                    // The download card keeps the last download reading until the final result.
+                    // Keep the last download reading until the final result.
                     if (PhaseText == AppResources.SpeedPhaseDownload)
                     {
                         DownloadText = NetworkFormat.Text(AppResources.SpeedMbpsFormat, LiveValue);
