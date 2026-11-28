@@ -10,13 +10,8 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.ViewModels
 {
     /// <summary>
-    /// One device in full: what it is, what it reveals about itself, and what the user says about it.
+    /// Details of one device.
     /// </summary>
-    /// <remarks>
-    /// Used by the pushed details page on narrow windows and by the pane beside the list on wide
-    /// ones. Opening a device shows what is remembered straight away and refreshes it with a fresh
-    /// lookup, which takes a few seconds.
-    /// </remarks>
     public sealed partial class DeviceDetailsViewModel : ObservableObject
     {
         #region Variables
@@ -50,7 +45,7 @@ namespace PingMyNetwork.ViewModels
         #region Events
 
         /// <summary>
-        /// Raised after the device is forgotten, so the hosting page can close or clear itself.
+        /// Raised after the device is forgotten.
         /// </summary>
         public event EventHandler? Forgotten;
 
@@ -95,6 +90,17 @@ namespace PingMyNetwork.ViewModels
         public partial string EditableName { get; set; } = string.Empty;
 
         /// <summary>
+        /// The default name, shown as the name field's placeholder.
+        /// </summary>
+        [ObservableProperty]
+        public partial string AutoName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// True while the name field has focus, so scan updates leave it alone.
+        /// </summary>
+        public bool IsEditingName { get; set; }
+
+        /// <summary>
         /// The kind of device, as an index into <see cref="TypeOptions"/>.
         /// </summary>
         [ObservableProperty]
@@ -107,7 +113,7 @@ namespace PingMyNetwork.ViewModels
             Enum.GetValues<DeviceKind>().Select(DeviceDescriber.TypeName).ToList();
 
         /// <summary>
-        /// Whether the user has marked it known.
+        /// Whether it is marked known.
         /// </summary>
         [ObservableProperty]
         public partial bool IsKnown { get; set; }
@@ -184,6 +190,13 @@ namespace PingMyNetwork.ViewModels
         {
             _LookupCancel?.Cancel();
 
+            // Focus loss can arrive after the switch, so save the edit to the previous device.
+            if ((DeviceId is not null) && (id != DeviceId))
+            {
+                _ = SaveNameForAsync(DeviceId, EditableName);
+            }
+
+            IsEditingName = false;
             DeviceId = id;
             EditableName = string.Empty;
             PingResult = string.Empty;
@@ -228,12 +241,25 @@ namespace PingMyNetwork.ViewModels
         [RelayCommand]
         private async Task SaveNameAsync()
         {
-            // Only a real edit is saved; leaving the field untouched writes nothing.
-            if ((DeviceId is not null)
-                && (_Manager.GetDevice(DeviceId) is NetworkDevice device)
-                && (EditableName.Trim() != (device.CustomName ?? string.Empty)))
+            IsEditingName = false;
+
+            if (DeviceId is not null)
             {
-                await _Manager.RenameAsync(DeviceId, EditableName);
+                await SaveNameForAsync(DeviceId, EditableName);
+            }
+        }
+
+        /// <summary>
+        /// Saves a name for one device, when it differs from the one it has.
+        /// </summary>
+        /// <param name="id">The device's id.</param>
+        /// <param name="name">The name typed.</param>
+        /// <returns>A task that completes once saved.</returns>
+        private async Task SaveNameForAsync(string id, string name)
+        {
+            if ((_Manager.GetDevice(id) is NetworkDevice device) && (name.Trim() != (device.CustomName ?? string.Empty)))
+            {
+                await _Manager.RenameAsync(id, name);
             }
         }
 
@@ -308,8 +334,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Forgets the device on the second tap within a few seconds. A two-step button rather than
-        /// a dialog: the action is easy to redo (the next scan finds the device again).
+        /// Forgets the device on a second tap within a few seconds.
         /// </summary>
         /// <returns>A task that completes once forgotten or the confirmation lapses.</returns>
         [RelayCommand]
@@ -446,7 +471,6 @@ namespace PingMyNetwork.ViewModels
             Icon = DeviceDescriber.Icon(device.Type);
             string typeName = DeviceDescriber.TypeName(device.Type);
 
-            // Say what kind of device it is, unless the name already does.
             Subtitle = (device.Type == DeviceKind.Unknown) || (Name == typeName)
                 ? device.IpAddress
                 : $"{device.IpAddress} · {typeName}";
@@ -459,8 +483,12 @@ namespace PingMyNetwork.ViewModels
             ToggleKnownText = device.IsKnown ? AppResources.ActionMarkUnknown : AppResources.ActionMarkKnown;
             HasWebPage = device.OpenPorts.Contains(80) || device.OpenPorts.Contains(443) || (device.HttpTitle is not null);
 
-            // Leave the field alone while the user is typing in it.
-            if (string.IsNullOrEmpty(EditableName) || (EditableName == (device.CustomName ?? string.Empty)))
+            NetworkDevice unnamed = device.Clone();
+
+            unnamed.CustomName = null;
+            AutoName = DeviceDescriber.DisplayName(unnamed);
+
+            if (!IsEditingName)
             {
                 EditableName = device.CustomName ?? string.Empty;
             }

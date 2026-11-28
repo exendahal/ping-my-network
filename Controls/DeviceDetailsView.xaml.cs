@@ -6,7 +6,7 @@ using PingMyNetwork.ViewModels;
 namespace PingMyNetwork.Controls
 {
     /// <summary>
-    /// One device in full. Code-behind only paints the status colours and commits the name edit.
+    /// Shows one device in full.
     /// </summary>
     public partial class DeviceDetailsView : ContentView
     {
@@ -36,8 +36,7 @@ namespace PingMyNetwork.Controls
         #region Properties
 
         /// <summary>
-        /// Shows the "pick a device" message when nothing is selected, which only the wide pane
-        /// needs; the pushed page always has a device.
+        /// Shows the empty message when no device is selected.
         /// </summary>
         public bool ShowEmptyState { get; set; }
 
@@ -81,8 +80,7 @@ namespace PingMyNetwork.Controls
         }
 
         /// <summary>
-        /// Colours the Known line and makes "Mark as known" the primary action for an unknown device.
-        /// Never colour alone: the icon and the sentence change too.
+        /// Colours the Known line and sets the primary action for an unknown device.
         /// </summary>
         private void Paint()
         {
@@ -97,7 +95,20 @@ namespace PingMyNetwork.Controls
         }
 
         /// <summary>
-        /// Saves the name when the user presses Enter or leaves the field.
+        /// Pauses scan updates to the name field while it has focus.
+        /// </summary>
+        /// <param name="sender">The name field.</param>
+        /// <param name="e">Unused.</param>
+        private void OnNameFocused(object? sender, FocusEventArgs e)
+        {
+            if (_ViewModel is not null)
+            {
+                _ViewModel.IsEditingName = true;
+            }
+        }
+
+        /// <summary>
+        /// Saves the name on Enter or when the field loses focus.
         /// </summary>
         /// <param name="sender">The name field.</param>
         /// <param name="e">Unused.</param>
