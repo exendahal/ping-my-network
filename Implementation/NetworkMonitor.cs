@@ -317,8 +317,34 @@ namespace PingMyNetwork.Implementation
                 Gateway = NetworkFormat.Ipv4(data.GatewayAddress),
                 DhcpServer = NetworkFormat.Ipv4(data.DhcpServerAddress),
                 Ipv6Address = data.IPv6Address,
-                DnsServers = data.DnsAddresses ?? [],
+                DnsServers = data.DnsAddresses is { Count: > 0 } servers ? servers : PlatformDnsServers(),
             };
+        }
+
+        /// <summary>
+        /// The active network's DNS servers from the OS, for when the library has none.
+        /// </summary>
+        /// <returns>The servers, or empty.</returns>
+        /// <remarks>
+        /// .NET cannot read DNS servers on Android, so Android asks the connectivity service.
+        /// </remarks>
+        private static IReadOnlyList<string> PlatformDnsServers()
+        {
+#if ANDROID
+            if ((Android.App.Application.Context.GetSystemService(Android.Content.Context.ConnectivityService) is not Android.Net.ConnectivityManager connectivity)
+                || (connectivity.ActiveNetwork is not Android.Net.Network active)
+                || (connectivity.GetLinkProperties(active) is not Android.Net.LinkProperties link))
+            {
+                return [];
+            }
+
+            return link.DnsServers
+                .Select(address => address.HostAddress)
+                .OfType<string>()
+                .ToList();
+#else
+            return [];
+#endif
         }
 
         /// <summary>

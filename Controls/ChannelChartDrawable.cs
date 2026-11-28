@@ -302,7 +302,7 @@ namespace PingMyNetwork.Controls
             {
                 // Note: names wider than the estimate get clipped.
                 float width = Math.Min((curve.Label!.Length * LABEL_CHAR_WIDTH) + 4f, plot.Width);
-                float x = Math.Clamp(XOf(plot, slots, curve.Channel) - (width / 2f), bounds.X, bounds.Right - width);
+                float x = Math.Clamp(XOf(plot, slots, curve.Channel) - (width / 2f), plot.X, bounds.Right - width);
 
                 float y = YOf(plot, curve.RssiDbm) - LABEL_HEIGHT - 2f;
                 RectF box = new(x, y, width, LABEL_HEIGHT);

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#512BD4</color>
-    <color name="colorPrimaryDark">#2B0B98</color>
-    <color name="colorAccent">#2B0B98</color>
+    <!-- The app's green, so the splash status bar and native cursors match the app. -->
+    <color name="colorPrimary">#248A3D</color>
+    <color name="colorPrimaryDark">#248A3D</color>
+    <color name="colorAccent">#248A3D</color>
 </resources>

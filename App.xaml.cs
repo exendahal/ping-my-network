@@ -159,6 +159,14 @@ namespace PingMyNetwork
 
             bars.AppearanceLightStatusBars = isLight;
             bars.AppearanceLightNavigationBars = isLight;
+
+            // Before Android 15 the bars are opaque and default to the template purple.
+            if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+            {
+                Android.Graphics.Color background = Microsoft.Maui.Platform.ColorExtensions.ToPlatform(StatusPalette.PageBackground);
+                window.SetStatusBarColor(background);
+                window.SetNavigationBarColor(background);
+            }
 #endif
         }
 
