@@ -16,6 +16,7 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout
                 Padding="16,8,16,32"
+                util:ContentColumn.IsStartAligned="True"
                 MaximumWidthRequest="{StaticResource ReadableMaxWidth}"
                 Spacing="{StaticResource SpaceL}">
                 <Border Style="{StaticResource Card}">

@@ -16,14 +16,11 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout
                 Padding="16,8,16,32"
+                util:ContentColumn.IsStartAligned="True"
                 MaximumWidthRequest="{StaticResource ReadableMaxWidth}"
                 Spacing="{StaticResource SpaceL}">
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="{StaticResource SpaceM}">
-                        <!--
-                            A meter rather than a bare ring: the scale says what the number means (fine, but far from
-                            gigabit), and the needle and number move live while the test runs.
-                        -->
                         <Grid
                             HeightRequest="260"
                             HorizontalOptions="Center"
@@ -68,10 +65,6 @@
                                 Style="{StaticResource TextBody}"
                                 Text="{Binding Verdict}" />
                         </HorizontalStackLayout>
-                        <!--
-                            One strip of three centred results rather than three cards: a card's padding and icon left
-                            too little room for "Download" on a phone.
-                        -->
                         <Border Padding="0,12" Style="{StaticResource GroupCard}">
                             <Grid ColumnDefinitions="*,Auto,*,Auto,*">
                             <VerticalStackLayout
@@ -159,7 +152,6 @@
                             Text="{Binding RunButtonText}" />
                     </VerticalStackLayout>
                 </Border>
-                <!--  Why the last run failed.  -->
                 <Border
                     IsVisible="{Binding HasError}"
                     Style="{StaticResource NoticeBanner}">

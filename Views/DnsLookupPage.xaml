@@ -17,6 +17,7 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout
                 Padding="16,8,16,32"
+                util:ContentColumn.IsStartAligned="True"
                 MaximumWidthRequest="{StaticResource ReadableMaxWidth}"
                 Spacing="{StaticResource SpaceL}">
                 <Border Style="{StaticResource Card}">
@@ -45,7 +46,7 @@
                         <FlexLayout BindableLayout.ItemsSource="{Binding Types}" Wrap="Wrap">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="models:ChoiceOption">
-                                    <!--  Both styles come from triggers: a local Style would outrank them.  -->
+                                    <!--  Styles come from triggers; a local Style would outrank them.  -->
                                     <Button
                                         Margin="0,0,8,8"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DnsLookupViewModel}}, Path=SelectTypeCommand, x:DataType=vm:DnsLookupViewModel}"
@@ -93,7 +94,6 @@
                             Text="{Binding RunButtonText}" />
                     </VerticalStackLayout>
                 </Border>
-                <!--  Why the last run failed.  -->
                 <Border
                     IsVisible="{Binding HasError}"
                     Style="{StaticResource NoticeBanner}">

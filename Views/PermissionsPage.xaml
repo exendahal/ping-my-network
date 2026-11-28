@@ -15,12 +15,12 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout
                 Padding="16,8,16,32"
+                util:ContentColumn.IsStartAligned="True"
                 MaximumWidthRequest="{StaticResource ReadableMaxWidth}"
                 Spacing="{StaticResource SpaceM}">
 
                 <Label Style="{StaticResource TextBody}" Text="{x:Static res:AppResources.PermissionsIntro}" />
 
-                <!--  One card per permission: why it is needed, and either "Allowed" or the button that asks.  -->
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Spacing="{StaticResource SpaceM}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:PermissionItem">

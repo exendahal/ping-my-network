@@ -11,12 +11,12 @@
 
     <Grid RowDefinitions="Auto,*">
 
-        <!--  Header: back, title, share.  -->
         <Grid
             x:Name="Header"
             Grid.Row="0"
             Padding="8,8,8,0"
             ColumnDefinitions="Auto,*,Auto"
+            util:ContentColumn.IsStartAligned="True"
             MaximumWidthRequest="{StaticResource ReadableMaxWidth}">
             <Button
                 Command="{Binding BackCommand}"
@@ -44,6 +44,7 @@
             <VerticalStackLayout
                 x:Name="Body"
                 Padding="16,4,16,32"
+                util:ContentColumn.IsStartAligned="True"
                 MaximumWidthRequest="{StaticResource ReadableMaxWidth}">
 
                 <Label
@@ -55,7 +56,6 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!--  Copy confirmation, above the content near the bottom edge.  -->
         <Border
             Grid.Row="1"
             Margin="0,0,0,24"

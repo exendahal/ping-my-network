@@ -14,15 +14,14 @@
         <controls:PageHeader Title="{x:Static res:AppResources.SettingsTitle}" />
 
         <ScrollView Grid.Row="1">
-            <!--  Inset grouped lists, as on the platforms' own settings screens.  -->
-            <VerticalStackLayout Padding="16,0,16,32" MaximumWidthRequest="{StaticResource ReadableMaxWidth}">
+            <VerticalStackLayout Padding="16,0,16,32" util:ContentColumn.IsStartAligned="True" MaximumWidthRequest="{StaticResource ReadableMaxWidth}">
 
                 <Label Style="{StaticResource SectionHeader}" Text="{x:Static res:AppResources.SettingsAppearance}" />
                 <Border Padding="16,12,8,4" Style="{StaticResource GroupCard}">
                     <HorizontalStackLayout BindableLayout.ItemsSource="{Binding ThemeOptions}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:ChoiceOption">
-                                <!--  Both styles come from triggers: a local Style would outrank them.  -->
+                                <!--  Styles come from triggers; a local Style would outrank them.  -->
                                 <Button
                                     Margin="0,0,8,8"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=SelectThemeCommand, x:DataType=vm:SettingsViewModel}"

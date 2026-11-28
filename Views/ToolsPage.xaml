@@ -8,15 +8,11 @@
     ClassId="{x:Static util:Routes.TOOLS}">
 
     <ScrollView>
-        <!--
-            Two grouped lists, so the choice reads as "find a problem" or "do a job" rather than
-            seven equal cards. Stacked on narrow windows; side by side on wide ones (code-behind).
-        -->
         <Grid
             x:Name="PageGrid"
             Padding="{StaticResource PagePaddingCompact}"
             ColumnSpacing="{StaticResource SpaceXl}"
-            HorizontalOptions="Center"
+            util:ContentColumn.IsStartAligned="True"
             MaximumWidthRequest="{StaticResource ContentMaxWidth}"
             RowDefinitions="Auto,Auto,Auto"
             RowSpacing="{StaticResource SpaceL}">
