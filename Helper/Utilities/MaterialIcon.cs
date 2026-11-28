@@ -1,18 +1,14 @@
 namespace PingMyNetwork.Helper.Utilities
 {
     /// <summary>
-    /// Glyphs from the bundled Material Icons font, so every icon in the app comes from one set.
+    /// Glyphs from the bundled Material Icons font.
     /// </summary>
-    /// <remarks>
-    /// Written as escapes rather than the raw private-use characters, which are invisible in an
-    /// editor and impossible to review.
-    /// </remarks>
     public static class MaterialIcon
     {
         #region Variables
 
         /// <summary>
-        /// Alias the font is registered under in MauiProgram.
+        /// Font alias registered in MauiProgram.
         /// </summary>
         public const string FONT_FAMILY = "MaterialIcons";
 
@@ -34,6 +30,7 @@ namespace PingMyNetwork.Helper.Utilities
         public const string COPY = "\ue14d";
         public const string SHARE = "\ue80d";
         public const string INFO = "\ue88e";
+        public const string SYSTEM_UPDATE = "\ue8d7";
         public const string CHECK_CIRCLE = "\ue86c";
         public const string WARNING = "\ue002";
         public const string ERROR = "\ue000";

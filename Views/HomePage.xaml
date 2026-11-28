@@ -11,21 +11,16 @@
     ClassId="{x:Static util:Routes.HOME}">
 
     <ScrollView Orientation="Vertical">
-        <!--
-            One grid for every width. Code-behind moves the tiles beside the hero card on wide
-            windows and changes how many tiles share a row; nothing is rebuilt.
-        -->
         <Grid
             x:Name="PageGrid"
             Padding="{StaticResource PagePaddingCompact}"
             ColumnDefinitions="*"
             ColumnSpacing="{StaticResource SpaceL}"
-            HorizontalOptions="Center"
+            util:ContentColumn.IsStartAligned="True"
             MaximumWidthRequest="{StaticResource ContentMaxWidth}"
             RowDefinitions="Auto,Auto,Auto"
             RowSpacing="{StaticResource SpaceL}">
 
-            <!--  Header  -->
             <Grid
                 x:Name="Header"
                 Grid.Row="0"
@@ -53,16 +48,50 @@
                 </HorizontalStackLayout>
             </Grid>
 
-            <!--
-                Left: the network and what is on it. Right: facts about the connection. Side by
-                side on wide windows; stacked on narrow ones, in this order.
-            -->
             <VerticalStackLayout
                 x:Name="LeftColumn"
                 Grid.Row="1"
                 Spacing="{StaticResource SpaceL}">
 
-                <!--  Hero: signal gauge, network name, and whether the internet works.  -->
+                <Border
+                    BackgroundColor="{DynamicResource AccentTint}"
+                    IsVisible="{Binding HasUpdate}"
+                    Style="{StaticResource NoticeBanner}">
+                    <Grid
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="{StaticResource SpaceM}"
+                        RowDefinitions="Auto,Auto,Auto">
+                        <Label
+                            FontSize="{StaticResource IconL}"
+                            Style="{StaticResource Icon}"
+                            Text="{x:Static util:MaterialIcon.SYSTEM_UPDATE}"
+                            TextColor="{DynamicResource Accent}"
+                            VerticalOptions="Start" />
+                        <Label
+                            Grid.Column="1"
+                            Style="{StaticResource TextHeadline}"
+                            Text="{x:Static res:AppResources.UpdateTitle}" />
+                        <Label
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Style="{StaticResource TextBody}"
+                            Text="{Binding UpdateText}" />
+                        <HorizontalStackLayout
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="-12,4,0,0">
+                            <Button
+                                Command="{Binding UpdateAppCommand}"
+                                Style="{StaticResource QuietButton}"
+                                Text="{x:Static res:AppResources.ActionUpdate}" />
+                            <Button
+                                Command="{Binding DismissUpdateCommand}"
+                                Style="{StaticResource QuietButton}"
+                                Text="{x:Static res:AppResources.ActionLater}" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </Border>
+
                 <Border x:Name="HeroCard" Style="{StaticResource Card}">
                     <Grid>
                         <Grid
@@ -70,7 +99,6 @@
                             ColumnDefinitions="Auto,*"
                             ColumnSpacing="{StaticResource SpaceXl}">
 
-                            <!--  Gauge, or the transport icon when there is no signal reading.  -->
                             <Grid
                                 Grid.Column="0"
                                 HeightRequest="148"
@@ -127,7 +155,6 @@
                                     Style="{StaticResource TextTitle}"
                                     Text="{Binding NetworkName}" />
 
-                                <!--  Status chip: icon and words, never colour alone.  -->
                                 <HorizontalStackLayout Spacing="{StaticResource SpaceS}">
                                     <Border
                                         x:Name="StatusChip"
@@ -185,7 +212,6 @@
                                     Style="{StaticResource PrimaryButton}"
                                     Text="{Binding PrimaryActionText}" />
 
-                                <!--  The system withholds the Wi-Fi name without location access, or with location off.  -->
                                 <VerticalStackLayout IsVisible="{Binding IsNameHidden}" Spacing="{StaticResource SpaceXs}">
                                     <Label Style="{StaticResource TextBody}" Text="{Binding HiddenNameDetail}" />
                                     <Button
@@ -205,7 +231,6 @@
                     </Grid>
                 </Border>
 
-                <!--  What is on the network, and whether anything needs a look. Opens Devices.  -->
                 <Border
                     IsVisible="{Binding IsConnected}"
                     SemanticProperties.Description="{Binding DevicesTitle}"
@@ -227,7 +252,6 @@
                                     Text="{x:Static util:MaterialIcon.DEVICES}"
                                     TextColor="{DynamicResource Accent}" />
                             </Border>
-                            <!--  Attention dot: some devices still need the user to review them.  -->
                             <Border
                                 BackgroundColor="{AppThemeBinding Light={StaticResource StatusNoticeLight},
                                                                   Dark={StaticResource StatusNoticeDark}}"
@@ -253,10 +277,6 @@
                     </Grid>
                 </Border>
 
-                <!--
-                    The usual next step when something looks wrong, one tap from the dashboard.
-                    Pushed on top of Home, so back returns here.
-                -->
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource SpaceM}">
                     <Border
                         Grid.Column="0"
@@ -341,7 +361,6 @@
                 Grid.Row="2"
                 Spacing="{StaticResource SpaceL}">
 
-                <!--  Tiles. Code-behind places the visible ones into as many columns as the width allows.  -->
                 <Grid
                     x:Name="Tiles"
                     ColumnSpacing="{StaticResource SpaceM}"
@@ -379,7 +398,6 @@
                         Value="{Binding ProviderText}" />
                 </Grid>
 
-                <!--  Way into everything else about the connection.  -->
                 <Border
                     x:Name="DetailsCard"
                     IsVisible="{Binding IsConnected}"

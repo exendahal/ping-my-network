@@ -11,13 +11,8 @@ using PingMyNetwork.Resources.Strings;
 namespace PingMyNetwork.ViewModels
 {
     /// <summary>
-    /// The Home screen: whether the internet works, and the few facts about the connection people
-    /// check most.
+    /// The Home screen: internet status and key connection facts.
     /// </summary>
-    /// <remarks>
-    /// A singleton, so the screen comes back showing what it last knew instead of a skeleton.
-    /// Every value is formatted here once per snapshot, so the page binds plain strings.
-    /// </remarks>
     public sealed partial class HomeViewModel : ObservableObject
     {
         #region Variables
@@ -25,6 +20,7 @@ namespace PingMyNetwork.ViewModels
         private readonly NetworkMonitor _Monitor;
         private readonly IWifiNetworkService _Wifi;
         private readonly DeviceManager _Devices;
+        private readonly UpdateChecker _Updates;
 
         private bool _IsDevicesQueued;
         private LocationProblem _LocationProblem;
@@ -39,8 +35,10 @@ namespace PingMyNetwork.ViewModels
         /// <param name="monitor">The connection monitor.</param>
         /// <param name="wifi">The Wi-Fi manager, for handing over to system settings.</param>
         /// <param name="devices">The device manager, for the devices summary.</param>
-        public HomeViewModel(NetworkMonitor monitor, IWifiNetworkService wifi, DeviceManager devices)
+        /// <param name="updates">The store update check.</param>
+        public HomeViewModel(NetworkMonitor monitor, IWifiNetworkService wifi, DeviceManager devices, UpdateChecker updates)
         {
+            _Updates = updates;
             _Devices = devices;
             _Devices.Changed += (_, _) => QueueDevicesSummary();
 
@@ -87,7 +85,7 @@ namespace PingMyNetwork.ViewModels
         public partial string StatusDetail { get; set; } = string.Empty;
 
         /// <summary>
-        /// Whether there is a status sentence to show. "Online" needs no explanation; problems do.
+        /// Whether there is a status sentence to show.
         /// </summary>
         [ObservableProperty]
         public partial bool HasStatusDetail { get; set; }
@@ -105,7 +103,7 @@ namespace PingMyNetwork.ViewModels
         public partial string DevicesSubtitle { get; set; } = AppResources.HomeDevicesNotScannedBody;
 
         /// <summary>
-        /// Whether some devices still need the user's review, which shows the attention dot.
+        /// Whether some devices still need review.
         /// </summary>
         [ObservableProperty]
         public partial bool HasDevicesToReview { get; set; }
@@ -159,7 +157,7 @@ namespace PingMyNetwork.ViewModels
         public partial string ProviderText { get; set; } = AppResources.ValueMissing;
 
         /// <summary>
-        /// Whether the provider is known, which decides whether its tile shows.
+        /// Whether the provider is known.
         /// </summary>
         [ObservableProperty]
         public partial bool HasProvider { get; set; }
@@ -249,7 +247,7 @@ namespace PingMyNetwork.ViewModels
         public partial string LinkSpeedText { get; set; } = AppResources.ValueMissing;
 
         /// <summary>
-        /// Whether a link speed is known, which decides whether its tile shows.
+        /// Whether a link speed is known.
         /// </summary>
         [ObservableProperty]
         public partial bool HasLinkSpeed { get; set; }
@@ -278,6 +276,18 @@ namespace PingMyNetwork.ViewModels
         [ObservableProperty]
         public partial string LastCheckedText { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Whether to show the update banner.
+        /// </summary>
+        [ObservableProperty]
+        public partial bool HasUpdate { get; set; }
+
+        /// <summary>
+        /// The update banner's message.
+        /// </summary>
+        [ObservableProperty]
+        public partial string UpdateText { get; set; } = string.Empty;
+
         #endregion
 
         #region Methods
@@ -289,6 +299,45 @@ namespace PingMyNetwork.ViewModels
         {
             _Monitor.Start();
             _ = LoadDevicesAsync();
+            _ = CheckForUpdateAsync();
+        }
+
+        /// <summary>
+        /// Shows the update banner when the store has a newer version.
+        /// </summary>
+        /// <returns>A task that completes once checked.</returns>
+        private async Task CheckForUpdateAsync()
+        {
+            if (!await _Updates.CheckAsync())
+            {
+                return;
+            }
+
+            // Google Play only reports a version code, which means nothing to the user.
+            UpdateText = (_Updates.Version.Length > 0) && !OperatingSystem.IsAndroid()
+                ? NetworkFormat.Text(AppResources.UpdateBodyVersion, _Updates.Version, UpdateChecker.StoreName)
+                : NetworkFormat.Text(AppResources.UpdateBody, UpdateChecker.StoreName);
+            HasUpdate = true;
+        }
+
+        /// <summary>
+        /// Opens the store page for the update.
+        /// </summary>
+        /// <returns>A task that completes once handed over.</returns>
+        [RelayCommand]
+        private Task UpdateAppAsync()
+        {
+            return _Updates.OpenStoreAsync();
+        }
+
+        /// <summary>
+        /// Hides the update banner until the next version.
+        /// </summary>
+        [RelayCommand]
+        private void DismissUpdate()
+        {
+            _Updates.Dismiss();
+            HasUpdate = false;
         }
 
         /// <summary>
@@ -325,8 +374,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Fixes whatever hides the Wi-Fi name: asks for location access, or opens the page where
-        /// location is switched on.
+        /// Fixes whatever hides the Wi-Fi name.
         /// </summary>
         /// <returns>A task that completes once handed over.</returns>
         [RelayCommand]
@@ -340,7 +388,7 @@ namespace PingMyNetwork.ViewModels
 
             if (await LocationAccess.RequestAsync())
             {
-                // Android 13+ also wants nearby Wi-Fi access for scanning; the library asks for both.
+                // Android 13+ also needs nearby Wi-Fi access; the library asks for both.
                 await _Wifi.RequestPermissionsAsync();
                 _Monitor.Refresh();
             }
@@ -377,7 +425,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Opens a tool on top of Home, so back comes straight here.
+        /// Opens a tool on top of Home.
         /// </summary>
         /// <param name="route">The tool's route.</param>
         /// <returns>A task that completes once navigation finishes.</returns>
@@ -568,7 +616,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Shows the remembered devices of this network, so the card has numbers before any scan.
+        /// Loads the remembered devices of this network.
         /// </summary>
         /// <returns>A task that completes once loaded.</returns>
         private async Task LoadDevicesAsync()
@@ -578,7 +626,7 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Updates the devices card once per burst of changes; a scan reports many.
+        /// Updates the devices card once per burst of changes.
         /// </summary>
         private void QueueDevicesSummary()
         {
@@ -612,7 +660,7 @@ namespace PingMyNetwork.ViewModels
                 return;
             }
 
-            // A guest network is only looked at, never reviewed.
+            // Guest networks are not reviewed.
             int toReview = _Devices.IsMine == false ? 0 : devices.Count(device => !device.IsKnown && !device.IsThisDevice);
             int fresh = devices.Count(device => device.IsNew);
             List<string> parts = [];

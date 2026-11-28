@@ -241,6 +241,78 @@ namespace PingMyNetwork.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Update available.
+        /// </summary>
+        public static string UpdateTitle {
+            get {
+                return ResourceManager.GetString("UpdateTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0} of Ping My Network is ready on {1}..
+        /// </summary>
+        public static string UpdateBodyVersion {
+            get {
+                return ResourceManager.GetString("UpdateBodyVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A new version of Ping My Network is ready on {0}..
+        /// </summary>
+        public static string UpdateBody {
+            get {
+                return ResourceManager.GetString("UpdateBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update.
+        /// </summary>
+        public static string ActionUpdate {
+            get {
+                return ResourceManager.GetString("ActionUpdate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Later.
+        /// </summary>
+        public static string ActionLater {
+            get {
+                return ResourceManager.GetString("ActionLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Google Play.
+        /// </summary>
+        public static string StoreGooglePlay {
+            get {
+                return ResourceManager.GetString("StoreGooglePlay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the App Store.
+        /// </summary>
+        public static string StoreApple {
+            get {
+                return ResourceManager.GetString("StoreApple", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the Microsoft Store.
+        /// </summary>
+        public static string StoreMicrosoft {
+            get {
+                return ResourceManager.GetString("StoreMicrosoft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Check again.
         /// </summary>
         public static string ActionRetry {
@@ -894,15 +966,6 @@ namespace PingMyNetwork.Resources.Strings {
         public static string DeviceNameLabel {
             get {
                 return ResourceManager.GetString("DeviceNameLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Add a name.
-        /// </summary>
-        public static string DeviceNamePlaceholder {
-            get {
-                return ResourceManager.GetString("DeviceNamePlaceholder", resourceCulture);
             }
         }
         

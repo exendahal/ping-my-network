@@ -145,7 +145,6 @@
   <data name="ActionForgetConfirm" xml:space="preserve"><value>Tap again to forget</value></data>
   <data name="DeviceDetailsTitle" xml:space="preserve"><value>Device</value></data>
   <data name="DeviceNameLabel" xml:space="preserve"><value>Name</value></data>
-  <data name="DeviceNamePlaceholder" xml:space="preserve"><value>Add a name</value></data>
   <data name="DeviceTypeLabel" xml:space="preserve"><value>Type</value></data>
   <data name="DeviceSectionIdentity" xml:space="preserve"><value>Identity</value></data>
   <data name="DeviceSectionNetwork" xml:space="preserve"><value>On this network</value></data>
@@ -464,4 +463,12 @@
 App: {0}
 Device: {1}
 System: {2}</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Update available</value></data>
+  <data name="UpdateBodyVersion" xml:space="preserve"><value>Version {0} of Ping My Network is ready on {1}.</value></data>
+  <data name="UpdateBody" xml:space="preserve"><value>A new version of Ping My Network is ready on {0}.</value></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>Update</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>Later</value></data>
+  <data name="StoreGooglePlay" xml:space="preserve"><value>Google Play</value></data>
+  <data name="StoreApple" xml:space="preserve"><value>the App Store</value></data>
+  <data name="StoreMicrosoft" xml:space="preserve"><value>the Microsoft Store</value></data>
 </root>

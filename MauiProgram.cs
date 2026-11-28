@@ -31,8 +31,7 @@ namespace PingMyNetwork
                 .UseMauiApp<App>()
                 .UseMauiWifiManager()
 
-                // Platform transitions off: the shell drives its own, so a tab switch and a push
-                // look the same on every platform.
+                // The shell drives its own transitions.
                 .UseSimpleShell(usePlatformTransitions: false)
                 .ConfigureFonts(fonts =>
                 {
@@ -41,10 +40,8 @@ namespace PingMyNetwork
                     fonts.AddFont("MaterialIcons-Regular.ttf", MaterialIcon.FONT_FAMILY);
                 });
 
-            // Device makers come from the IEEE registry package, which the library leaves out to stay small.
             MacVendor.SetLookup(MacVendorRegistry.Lookup);
 
-            // The library's own interface, so a fake can stand in for demo mode and tests later.
     #if DEBUG
         builder.Services.AddSingleton<IWifiNetworkService>(_ => DemoWifiService.IsOn ? DemoWifiService.Wrap(CrossWifiManager.Current) : CrossWifiManager.Current);
 #else
@@ -55,9 +52,9 @@ namespace PingMyNetwork
             builder.Services.AddSingleton<DeviceManager>();
             builder.Services.AddSingleton<WifiScanner>();
             builder.Services.AddSingleton<DeviceAlerts>();
+            builder.Services.AddSingleton<UpdateChecker>();
 
-            // Singletons so a tab comes back as it was left: Home with what it last knew, Devices
-            // with its list, filter and any scan still running.
+            // Singletons so a tab keeps its state.
             builder.Services.AddSingleton<HomeViewModel>();
             builder.Services.AddSingleton<DevicesViewModel>();
             builder.Services.AddSingleton<WifiViewModel>();
@@ -66,7 +63,6 @@ namespace PingMyNetwork
             builder.Services.AddTransient<SettingsViewModel>();
             builder.Services.AddTransient<PermissionsViewModel>();
 
-            // Each tool opens fresh, and stops whatever it was doing when it closes.
             builder.Services.AddTransient<PingViewModel>();
             builder.Services.AddTransient<TracerouteViewModel>();
             builder.Services.AddTransient<DnsLookupViewModel>();
@@ -75,8 +71,7 @@ namespace PingMyNetwork
             builder.Services.AddTransient<WakeOnLanViewModel>();
             builder.Services.AddTransient<SubnetViewModel>();
 
-            // Tab pages live for the session: the shell gets the same page back on every switch
-            // instead of parsing its XAML again, which cost 35 to 110 ms per tap on a Pixel 6.
+            // Tab pages are singletons to avoid re-parsing XAML on every tab switch.
             builder.Services.AddSingleton<HomePage>();
             builder.Services.AddTransient<NetworkDetailsPage>();
             builder.Services.AddSingleton<DevicesPage>();
@@ -109,9 +104,7 @@ namespace PingMyNetwork
         }
 
         /// <summary>
-        /// Every text field and picker in the app sits inside a framed card, so the platform's own
-        /// box around it would be a second frame. Windows draws a filled box that changes on hover
-        /// and focus; Android draws an underline. Both are removed; the card is the frame.
+        /// Removes the platform border from text fields and pickers.
         /// </summary>
         private static void FlattenFields()
         {
@@ -158,8 +151,7 @@ namespace PingMyNetwork
                 handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
             });
 
-            // The Windows toggle keeps a column for its own "On"/"Off" text, which pushed every
-            // switch away from the right edge of its row. The row says what the switch does.
+            // Drops the On/Off text column so the switch aligns right.
             Microsoft.Maui.Handlers.SwitchHandler.Mapper.AppendToMapping("Compact", (handler, _) =>
             {
                 handler.PlatformView.OnContent = null;
@@ -173,7 +165,6 @@ namespace PingMyNetwork
                     Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
             });
 
-            // An Android picker is a text field too, with the same underline.
             Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("Flat", static (handler, _) =>
             {
                 handler.PlatformView.BackgroundTintList =
