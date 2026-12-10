@@ -774,7 +774,7 @@ namespace PingMyNetwork.ViewModels
                 parts.Add(standard);
             }
 
-            parts.Add(SecurityName(security));
+            parts.Add(WifiSecurity.Describe(strongest.SecurityType?.ToString()) ?? AppResources.SecurityUnknown);
 
             if (accessPoints.Count > 1)
             {
@@ -810,24 +810,6 @@ namespace PingMyNetwork.ViewModels
                 >= 40 => MaterialIcon.SIGNAL_2,
                 >= 20 => MaterialIcon.SIGNAL_1,
                 _ => MaterialIcon.SIGNAL_0,
-            };
-        }
-
-        /// <summary>
-        /// The name of a security level.
-        /// </summary>
-        /// <param name="level">The level.</param>
-        /// <returns>For example "WPA2".</returns>
-        private static string SecurityName(SecurityLevel level)
-        {
-            return level switch
-            {
-                SecurityLevel.Open => AppResources.SecurityOpen,
-                SecurityLevel.Wep => "WEP",
-                SecurityLevel.Wpa => "WPA",
-                SecurityLevel.Wpa2 => "WPA2",
-                SecurityLevel.Wpa3 => "WPA3",
-                _ => AppResources.SecurityUnknown,
             };
         }
 
