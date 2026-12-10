@@ -31,6 +31,10 @@ namespace PingMyNetwork.Views
                 ResourceLookup.Get("PopupScrimLight", Colors.Black),
                 ResourceLookup.Get("PopupScrimDark", Colors.Black));
 
+#if ANDROID
+            Loaded += (_, _) => DimSystemBars();
+#endif
+
             Button acceptButton = new() { Text = accept, Style = ResourceLookup.Get<Style>("PrimaryButton", null!) };
             Button cancelButton = new() { Text = cancel, Style = ResourceLookup.Get<Style>("QuietButton", null!) };
 
@@ -119,6 +123,39 @@ namespace PingMyNetwork.Views
 
             return result;
         }
+
+#if ANDROID
+        /// <summary>
+        /// Dims the status and navigation bars with the page, which the modal's own window colours with the theme's green.
+        /// </summary>
+        private void DimSystemBars()
+        {
+            // Android 15+ draws edge to edge, so the scrim already covers the bars.
+            if (OperatingSystem.IsAndroidVersionAtLeast(35) || (Handler?.PlatformView is not Android.Views.View view))
+            {
+                return;
+            }
+
+            // The page sits in MAUI's inner fragment; the modal's DialogFragment is above it.
+            AndroidX.Fragment.App.Fragment? fragment = AndroidX.Fragment.App.FragmentManager.FindFragment(view) as AndroidX.Fragment.App.Fragment;
+
+            while ((fragment is not null) && (fragment is not AndroidX.Fragment.App.DialogFragment))
+            {
+                fragment = fragment.ParentFragment;
+            }
+
+            if (fragment is not AndroidX.Fragment.App.DialogFragment { Dialog.Window: Android.Views.Window window })
+            {
+                return;
+            }
+
+            Color dimmed = StatusPalette.Lerp(StatusPalette.PageBackground, BackgroundColor.WithAlpha(1), BackgroundColor.Alpha);
+            Android.Graphics.Color bars = Microsoft.Maui.Platform.ColorExtensions.ToPlatform(dimmed);
+
+            window.SetStatusBarColor(bars);
+            window.SetNavigationBarColor(bars);
+        }
+#endif
 
         /// <summary>
         /// Treats Back as "no".
