@@ -20,9 +20,9 @@ namespace PingMyNetwork.ViewModels
         private readonly IWifiNetworkService _Wifi;
 
         /// <summary>
-        /// The network's own DNS server, used when the server field is left empty.
+        /// The network's own DNS servers, tried in order when the server field is left empty.
         /// </summary>
-        private readonly string? _NetworkServer;
+        private readonly string[] _NetworkServers;
 
         #endregion
 
@@ -38,11 +38,11 @@ namespace PingMyNetwork.ViewModels
             _Wifi = wifi;
 
             // Passed explicitly because Android hides the DNS server from .NET.
-            _NetworkServer = monitor.Current.DnsServers.FirstOrDefault(server => server.Contains('.'));
+            _NetworkServers = [.. monitor.Current.DnsServers.Where(server => server.Contains('.'))];
 
-            ServerPlaceholder = _NetworkServer is null
+            ServerPlaceholder = _NetworkServers.Length == 0
                 ? AppResources.DnsServerPlaceholder
-                : NetworkFormat.Text(AppResources.DnsServerNetworkFormat, _NetworkServer);
+                : NetworkFormat.Text(AppResources.DnsServerNetworkFormat, _NetworkServers[0]);
             Types =
             [
                 .. new[] { DnsRecordType.A, DnsRecordType.Aaaa, DnsRecordType.Cname, DnsRecordType.Mx, DnsRecordType.Txt, DnsRecordType.Ns }
@@ -129,14 +129,26 @@ namespace PingMyNetwork.ViewModels
             }
 
             DnsRecordType type = Enum.Parse<DnsRecordType>(Types.First(option => option.IsSelected).Key);
-            string? server = string.IsNullOrWhiteSpace(Server) ? _NetworkServer : Server.Trim();
+            // Networks often list a dead server first; the system resolver skips it, so do the same.
+            string?[] servers = !string.IsNullOrWhiteSpace(Server) ? [Server.Trim()]
+                : _NetworkServers.Length > 0 ? _NetworkServers
+                : [null];
 
             Records.Clear();
             HasResults = false;
 
-            WifiManagerResponse<DnsLookupResult> response = await _Wifi.LookupDnsAsync(name, type, server, token);
+            WifiManagerResponse<DnsLookupResult> response = default!;
 
-            token.ThrowIfCancellationRequested();
+            foreach (string? server in servers)
+            {
+                response = await _Wifi.LookupDnsAsync(name, type, server, token);
+                token.ThrowIfCancellationRequested();
+
+                if (response.ErrorCode is WifiErrorCodes.Success)
+                {
+                    break;
+                }
+            }
 
             if (!Succeeded(response) || (response.Data is not DnsLookupResult result))
             {

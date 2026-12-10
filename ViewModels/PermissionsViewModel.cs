@@ -46,6 +46,9 @@ namespace PingMyNetwork.ViewModels
                         {
                             // Android 13+ also needs nearby Wi-Fi access; the library asks for both.
                             await wifi.RequestPermissionsAsync();
+
+                            // That can grant the Nearby item too, so check every item.
+                            await RefreshAsync();
                         }
                     }));
 

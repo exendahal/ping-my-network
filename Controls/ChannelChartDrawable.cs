@@ -145,11 +145,17 @@ namespace PingMyNetwork.Controls
             canvas.SaveState();
             DrawGrid(canvas, dirtyRect, plot);
 
+            // Clipped at the sides, so an edge channel's curve stays off the dBm labels.
+            canvas.SaveState();
+            canvas.ClipRectangle(plot.X, dirtyRect.Y, plot.Width, plot.Bottom - dirtyRect.Y + 2f);
+
             // Others first, so own networks draw on top.
             foreach (ChannelCurve curve in Curves.OrderBy(curve => curve.IsOwn).ThenBy(curve => curve.RssiDbm))
             {
                 DrawCurve(canvas, plot, slots, curve);
             }
+
+            canvas.RestoreState();
 
             // After every curve, so no fill is painted over a name.
             DrawLabels(canvas, dirtyRect, plot, slots);
@@ -298,10 +304,23 @@ namespace PingMyNetwork.Controls
 
             List<RectF> placed = [];
 
-            foreach (ChannelCurve curve in Curves.Where(curve => curve.Label is not null).OrderByDescending(curve => curve.RssiDbm))
+            // One name per channel, the strongest, since stacked names would run down into its curve.
+            IEnumerable<(ChannelCurve Curve, string Label)> labels = Curves
+                .Where(curve => curve.Label is not null)
+                .GroupBy(curve => curve.Channel)
+                .Select(group =>
+                {
+                    ChannelCurve strongest = group.MaxBy(curve => curve.RssiDbm)!;
+                    int others = group.Count() - 1;
+
+                    return (strongest, others > 0 ? $"{strongest.Label} +{others}" : strongest.Label!);
+                })
+                .OrderByDescending(item => item.Item1.RssiDbm);
+
+            foreach ((ChannelCurve curve, string label) in labels)
             {
                 // Note: names wider than the estimate get clipped.
-                float width = Math.Min((curve.Label!.Length * LABEL_CHAR_WIDTH) + 4f, plot.Width);
+                float width = Math.Min((label.Length * LABEL_CHAR_WIDTH) + 4f, plot.Width);
                 float x = Math.Clamp(XOf(plot, slots, curve.Channel) - (width / 2f), plot.X, bounds.Right - width);
 
                 float y = YOf(plot, curve.RssiDbm) - LABEL_HEIGHT - 2f;
@@ -319,7 +338,7 @@ namespace PingMyNetwork.Controls
 
                 placed.Add(box);
                 canvas.FontColor = curve.IsOwn ? OwnColor : OtherColor;
-                canvas.DrawString(curve.Label, box.X, box.Y, box.Width, box.Height, HorizontalAlignment.Center, VerticalAlignment.Bottom);
+                canvas.DrawString(label, box.X, box.Y, box.Width, box.Height, HorizontalAlignment.Center, VerticalAlignment.Bottom);
             }
         }
 
