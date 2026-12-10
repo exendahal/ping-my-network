@@ -22,12 +22,18 @@ namespace PingMyNetwork.ViewModels
         /// </summary>
         private const int REFRESH_INTERVAL_MS = 250;
 
+        /// <summary>
+        /// How long "Mark all as known" waits for the confirming tap.
+        /// </summary>
+        private const int MARK_ALL_CONFIRM_MS = 3000;
+
         private readonly DeviceManager _Manager;
         private readonly NetworkMonitor _Monitor;
         private readonly Dictionary<string, DeviceItem> _Items = [];
 
         private bool _IsRefreshQueued;
         private bool _HasScannedThisSession;
+        private int _MarkAllTaps;
 
         #endregion
 
@@ -254,6 +260,12 @@ namespace PingMyNetwork.ViewModels
         public partial string ReviewTitle { get; set; } = string.Empty;
 
         /// <summary>
+        /// The review banner's button text, which asks for a second tap before marking.
+        /// </summary>
+        [ObservableProperty]
+        public partial string MarkAllText { get; set; } = AppResources.DevicesMarkAllKnown;
+
+        /// <summary>
         /// Whether to offer the Unknown filter, hidden on guest networks.
         /// </summary>
         [ObservableProperty]
@@ -339,13 +351,29 @@ namespace PingMyNetwork.ViewModels
         }
 
         /// <summary>
-        /// Marks every device on the network as known.
+        /// Marks every device on the network as known on a second tap within a few seconds.
         /// </summary>
-        /// <returns>A task that completes once saved.</returns>
-        [RelayCommand]
-        private Task MarkAllKnownAsync()
+        /// <returns>A task that completes once saved or the confirmation lapses.</returns>
+        // The confirming tap arrives while the first tap's wait is still running.
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private async Task MarkAllKnownAsync()
         {
-            return _Manager.MarkAllKnownAsync();
+            int tap = ++_MarkAllTaps;
+
+            if (MarkAllText == AppResources.DevicesMarkAllConfirm)
+            {
+                MarkAllText = AppResources.DevicesMarkAllKnown;
+                await _Manager.MarkAllKnownAsync();
+                return;
+            }
+
+            MarkAllText = AppResources.DevicesMarkAllConfirm;
+            await Task.Delay(MARK_ALL_CONFIRM_MS);
+
+            if (tap == _MarkAllTaps)
+            {
+                MarkAllText = AppResources.DevicesMarkAllKnown;
+            }
         }
 
         /// <summary>

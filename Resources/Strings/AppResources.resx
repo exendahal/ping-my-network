@@ -120,6 +120,7 @@
   <data name="SortLastSeen" xml:space="preserve"><value>Last seen</value></data>
   <data name="SortLabel" xml:space="preserve"><value>Sort</value></data>
   <data name="DevicesMarkAllKnown" xml:space="preserve"><value>Mark all as known</value></data>
+  <data name="DevicesMarkAllConfirm" xml:space="preserve"><value>Select again to mark all</value></data>
   <data name="TagThisDevice" xml:space="preserve"><value>This device</value></data>
   <data name="TagRouter" xml:space="preserve"><value>Router</value></data>
   <data name="TagNew" xml:space="preserve"><value>New</value></data>

@@ -1150,6 +1150,15 @@ namespace PingMyNetwork.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Select again to mark all.
+        /// </summary>
+        public static string DevicesMarkAllConfirm {
+            get {
+                return ResourceManager.GetString("DevicesMarkAllConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Mark all as known.
         /// </summary>
         public static string DevicesMarkAllKnown {

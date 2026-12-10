@@ -494,7 +494,7 @@
                                     Grid.Column="2"
                                     Command="{Binding MarkAllKnownCommand}"
                                     Style="{StaticResource QuietButton}"
-                                    Text="{x:Static res:AppResources.DevicesMarkAllKnown}" />
+                                    Text="{Binding MarkAllText}" />
                             </Grid>
                         </Border>
                     </VerticalStackLayout>
