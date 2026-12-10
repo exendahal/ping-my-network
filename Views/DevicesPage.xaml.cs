@@ -54,6 +54,17 @@ namespace PingMyNetwork.Views
             BindingContext = viewModel;
             PaneDetails.BindingContext = paneViewModel;
 
+#if WINDOWS
+            // Canvas.ZIndex only changes drawing order, so Tab still reaches the toolbar before the list.
+            ToolbarHost.HandlerChanged += (_, _) =>
+            {
+                if (ToolbarHost.Handler?.PlatformView is Microsoft.UI.Xaml.UIElement toolbar)
+                {
+                    Microsoft.UI.Xaml.Controls.Canvas.SetZIndex(toolbar, 1);
+                }
+            };
+#endif
+
             for (var i = 0; i < SKELETON_ROWS; i++)
             {
                 SkeletonRows.Children.Add(new SkeletonView { Blocks = SkeletonView.DEVICE_ROW, HeightRequest = ROW_HEIGHT });

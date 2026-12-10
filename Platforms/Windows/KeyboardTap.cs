@@ -23,6 +23,11 @@ namespace PingMyNetwork.WinUI
         /// </summary>
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, View> _Views = [];
 
+        /// <summary>
+        /// One delegate instance, so a re-mapped list does not get the handler twice.
+        /// </summary>
+        private static readonly KeyEventHandler _OnListKeyDown = OnListKeyDown;
+
         #endregion
 
         #region Methods
@@ -45,7 +50,78 @@ namespace PingMyNetwork.WinUI
                 native.UseSystemFocusVisuals = true;
                 native.KeyDown -= OnKeyDown;
                 native.KeyDown += OnKeyDown;
+                native.Loaded -= OnLoaded;
+                native.Loaded += OnLoaded;
             });
+
+            Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler.Mapper.AppendToMapping("KeyboardTap", static (handler, _) =>
+            {
+                handler.PlatformView.RemoveHandler(UIElement.KeyDownEvent, _OnListKeyDown);
+                handler.PlatformView.AddHandler(UIElement.KeyDownEvent, _OnListKeyDown, handledEventsToo: true);
+            });
+        }
+
+        /// <summary>
+        /// Drops the tab stop from a list row, whose item container already takes focus; OnListKeyDown raises its tap.
+        /// </summary>
+        /// <param name="sender">The native view.</param>
+        /// <param name="e">Unused.</param>
+        private static void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            for (DependencyObject? parent = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent((DependencyObject)sender);
+                parent is not null;
+                parent = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(parent))
+            {
+                if (parent is Microsoft.UI.Xaml.Controls.Primitives.SelectorItem)
+                {
+                    ((FrameworkElement)sender).IsTabStop = false;
+                    return;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Raises the row's tap when Enter or Space is pressed on a focused list item.
+        /// </summary>
+        /// <param name="sender">The list.</param>
+        /// <param name="e">The key event.</param>
+        private static void OnListKeyDown(object sender, KeyRoutedEventArgs e)
+        {
+            if ((e.OriginalSource is not Microsoft.UI.Xaml.Controls.Primitives.SelectorItem item)
+                || ((e.Key != VirtualKey.Enter) && (e.Key != VirtualKey.Space))
+                || (FindTappable(item) is not (TapGestureRecognizer tap, View view)))
+            {
+                return;
+            }
+
+            e.Handled = true;
+            Raise(tap, view);
+        }
+
+        /// <summary>
+        /// Finds the first view with a tap gesture inside a list item.
+        /// </summary>
+        /// <param name="root">The item container.</param>
+        /// <returns>The recognizer and its view, or null.</returns>
+        private static (TapGestureRecognizer, View)? FindTappable(DependencyObject root)
+        {
+            for (int i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                DependencyObject child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
+
+                if ((child is FrameworkElement native) && _Views.TryGetValue(native, out View? view)
+                    && (view.GestureRecognizers.OfType<TapGestureRecognizer>().FirstOrDefault() is { } tap))
+                {
+                    return (tap, view);
+                }
+
+                if (FindTappable(child) is { } found)
+                {
+                    return found;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>

@@ -176,6 +176,122 @@
                     </Border>
                 </VerticalStackLayout>
 
+                <!--  Before the list so Tab reaches search first, drawn on top (Windows in code: its ZIndex reorders children). Slides with the scroll (OnListScrolled). It only translates, so the list never re-lays out.  -->
+                <Grid
+                    x:Name="ToolbarHost"
+                    Grid.Row="1"
+                    IsVisible="{Binding IsConnected}"
+                    VerticalOptions="Start"
+                    ZIndex="{OnPlatform Default=1, WinUI=0}">
+                    <VerticalStackLayout
+                        x:Name="Toolbar"
+                        Padding="0,0,0,12"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource PageLight},
+                                                          Dark={StaticResource PageDark}}"
+                        Spacing="{StaticResource SpaceM}">
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                            <Border Padding="12,0" Style="{StaticResource GroupCard}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
+                                    <Label
+                                        FontSize="{StaticResource IconM}"
+                                        Style="{StaticResource Icon}"
+                                        Text="{x:Static util:MaterialIcon.SEARCH}" />
+                                    <Entry
+                                        x:Name="SearchEntry"
+                                        Grid.Column="1"
+                                        BackgroundColor="Transparent"
+                                        ClearButtonVisibility="WhileEditing"
+                                        Placeholder="{x:Static res:AppResources.DevicesSearchPlaceholder}"
+                                        Text="{Binding SearchText}" />
+                                </Grid>
+                            </Border>
+                            <Border
+                                Grid.Column="1"
+                                Padding="12,0,4,0"
+                                Style="{StaticResource GroupCard}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceXs}">
+                                    <Label
+                                        FontSize="{StaticResource IconM}"
+                                        Style="{StaticResource Icon}"
+                                        Text="{x:Static util:MaterialIcon.SORT}" />
+                                    <Picker
+                                        Grid.Column="1"
+                                        BackgroundColor="Transparent"
+                                        ItemsSource="{Binding SortOptions}"
+                                        MinimumWidthRequest="110"
+                                        SelectedIndex="{Binding SortIndex}"
+                                        SemanticProperties.Description="{x:Static res:AppResources.SortLabel}"
+                                        ToolTipProperties.Text="{x:Static res:AppResources.SortLabel}"
+                                        VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
+                            <HorizontalStackLayout x:Name="Chips" Spacing="{StaticResource SpaceS}">
+                                <Button
+                                    ClassId="All"
+                                    Command="{Binding SetFilterCommand}"
+                                    CommandParameter="All"
+                                    Style="{StaticResource Chip}"
+                                    Text="{Binding AllCaption}" />
+                                <Button
+                                    ClassId="Online"
+                                    Command="{Binding SetFilterCommand}"
+                                    CommandParameter="Online"
+                                    Style="{StaticResource Chip}"
+                                    Text="{Binding OnlineCaption}" />
+                                <Button
+                                    ClassId="Unknown"
+                                    Command="{Binding SetFilterCommand}"
+                                    CommandParameter="Unknown"
+                                    IsVisible="{Binding ShowUnknownFilter}"
+                                    Style="{StaticResource Chip}"
+                                    Text="{Binding UnknownCaption}" />
+                                <Button
+                                    ClassId="New"
+                                    Command="{Binding SetFilterCommand}"
+                                    CommandParameter="New"
+                                    Style="{StaticResource Chip}"
+                                    Text="{Binding NewCaption}" />
+                            </HorizontalStackLayout>
+                        </ScrollView>
+
+                        <Border
+                            Padding="16,4,4,4"
+                            IsVisible="{Binding ShowReview}"
+                            SemanticProperties.Hint="{x:Static res:AppResources.DevicesReviewBody}"
+                            Style="{StaticResource NoticeBanner}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Unknown" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                                <Label
+                                    FontSize="{StaticResource IconL}"
+                                    Style="{StaticResource Icon}"
+                                    Text="{x:Static util:MaterialIcon.HELP}"
+                                    TextColor="{AppThemeBinding Light={StaticResource StatusNoticeLight},
+                                                                Dark={StaticResource StatusNoticeDark}}"
+                                    VerticalOptions="Center" />
+                                <Label
+                                    Grid.Column="1"
+                                    FontFamily="{StaticResource FontSemibold}"
+                                    FontSize="{StaticResource FontBody}"
+                                    Text="{Binding ReviewTitle}"
+                                    TextColor="{AppThemeBinding Light={StaticResource OnSurfaceLight},
+                                                                Dark={StaticResource OnSurfaceDark}}"
+                                    VerticalOptions="Center" />
+                                <Button
+                                    Grid.Column="2"
+                                    Command="{Binding MarkAllKnownCommand}"
+                                    Style="{StaticResource QuietButton}"
+                                    Text="{Binding MarkAllText}" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+
                 <CollectionView
                     x:Name="DeviceList"
                     Grid.Row="1"
@@ -385,120 +501,6 @@
                         Style="{StaticResource TextBody}"
                         Text="{x:Static res:AppResources.DevicesNoMatchBody}" />
                 </VerticalStackLayout>
-
-                <!--  Floats over the list and slides with the scroll (OnListScrolled). It only translates, so the list never re-lays out.  -->
-                <Grid
-                    Grid.Row="1"
-                    IsVisible="{Binding IsConnected}"
-                    VerticalOptions="Start">
-                    <VerticalStackLayout
-                        x:Name="Toolbar"
-                        Padding="0,0,0,12"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource PageLight},
-                                                          Dark={StaticResource PageDark}}"
-                        Spacing="{StaticResource SpaceM}">
-
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
-                            <Border Padding="12,0" Style="{StaticResource GroupCard}">
-                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
-                                    <Label
-                                        FontSize="{StaticResource IconM}"
-                                        Style="{StaticResource Icon}"
-                                        Text="{x:Static util:MaterialIcon.SEARCH}" />
-                                    <Entry
-                                        x:Name="SearchEntry"
-                                        Grid.Column="1"
-                                        BackgroundColor="Transparent"
-                                        ClearButtonVisibility="WhileEditing"
-                                        Placeholder="{x:Static res:AppResources.DevicesSearchPlaceholder}"
-                                        Text="{Binding SearchText}" />
-                                </Grid>
-                            </Border>
-                            <Border
-                                Grid.Column="1"
-                                Padding="12,0,4,0"
-                                Style="{StaticResource GroupCard}">
-                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceXs}">
-                                    <Label
-                                        FontSize="{StaticResource IconM}"
-                                        Style="{StaticResource Icon}"
-                                        Text="{x:Static util:MaterialIcon.SORT}" />
-                                    <Picker
-                                        Grid.Column="1"
-                                        BackgroundColor="Transparent"
-                                        ItemsSource="{Binding SortOptions}"
-                                        MinimumWidthRequest="110"
-                                        SelectedIndex="{Binding SortIndex}"
-                                        SemanticProperties.Description="{x:Static res:AppResources.SortLabel}"
-                                        ToolTipProperties.Text="{x:Static res:AppResources.SortLabel}"
-                                        VerticalOptions="Center" />
-                                </Grid>
-                            </Border>
-                        </Grid>
-
-                        <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
-                            <HorizontalStackLayout x:Name="Chips" Spacing="{StaticResource SpaceS}">
-                                <Button
-                                    ClassId="All"
-                                    Command="{Binding SetFilterCommand}"
-                                    CommandParameter="All"
-                                    Style="{StaticResource Chip}"
-                                    Text="{Binding AllCaption}" />
-                                <Button
-                                    ClassId="Online"
-                                    Command="{Binding SetFilterCommand}"
-                                    CommandParameter="Online"
-                                    Style="{StaticResource Chip}"
-                                    Text="{Binding OnlineCaption}" />
-                                <Button
-                                    ClassId="Unknown"
-                                    Command="{Binding SetFilterCommand}"
-                                    CommandParameter="Unknown"
-                                    IsVisible="{Binding ShowUnknownFilter}"
-                                    Style="{StaticResource Chip}"
-                                    Text="{Binding UnknownCaption}" />
-                                <Button
-                                    ClassId="New"
-                                    Command="{Binding SetFilterCommand}"
-                                    CommandParameter="New"
-                                    Style="{StaticResource Chip}"
-                                    Text="{Binding NewCaption}" />
-                            </HorizontalStackLayout>
-                        </ScrollView>
-
-                        <Border
-                            Padding="16,4,4,4"
-                            IsVisible="{Binding ShowReview}"
-                            SemanticProperties.Hint="{x:Static res:AppResources.DevicesReviewBody}"
-                            Style="{StaticResource NoticeBanner}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="Unknown" />
-                            </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceM}">
-                                <Label
-                                    FontSize="{StaticResource IconL}"
-                                    Style="{StaticResource Icon}"
-                                    Text="{x:Static util:MaterialIcon.HELP}"
-                                    TextColor="{AppThemeBinding Light={StaticResource StatusNoticeLight},
-                                                                Dark={StaticResource StatusNoticeDark}}"
-                                    VerticalOptions="Center" />
-                                <Label
-                                    Grid.Column="1"
-                                    FontFamily="{StaticResource FontSemibold}"
-                                    FontSize="{StaticResource FontBody}"
-                                    Text="{Binding ReviewTitle}"
-                                    TextColor="{AppThemeBinding Light={StaticResource OnSurfaceLight},
-                                                                Dark={StaticResource OnSurfaceDark}}"
-                                    VerticalOptions="Center" />
-                                <Button
-                                    Grid.Column="2"
-                                    Command="{Binding MarkAllKnownCommand}"
-                                    Style="{StaticResource QuietButton}"
-                                    Text="{Binding MarkAllText}" />
-                            </Grid>
-                        </Border>
-                    </VerticalStackLayout>
-                </Grid>
             </Grid>
 
             <VerticalStackLayout
