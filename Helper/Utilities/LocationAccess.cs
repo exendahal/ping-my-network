@@ -190,7 +190,8 @@ namespace PingMyNetwork.Helper.Utilities
                 return true;
             }
 
-            if ((Shell.Current is null) || !await Shell.Current.DisplayAlertAsync(
+            if (!await Views.ConfirmDialog.ShowAsync(
+                MaterialIcon.LOCATION,
                 AppResources.BackgroundLocationTitle,
                 AppResources.BackgroundLocationBody,
                 AppResources.ActionContinue,
