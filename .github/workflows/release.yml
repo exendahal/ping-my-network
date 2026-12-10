@@ -144,9 +144,19 @@ jobs:
     needs: [android, ios, windows, microsoft-store]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
+      # Notes come from the version's CHANGELOG.md section (## 1.2.3); without one, GitHub generates them.
+      - name: Release notes
+        run: |
+          NAME="${GITHUB_REF_NAME#v}"
+          awk -v v="## ${NAME%%[-_]*}" '$0 == v { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md || true
+          if [ -s notes.md ]; then echo "NOTES=--notes-file notes.md" >> "$GITHUB_ENV"; else echo "NOTES=--generate-notes" >> "$GITHUB_ENV"; fi
       # A re-run replaces the files and publishes the release, which a re-pushed tag leaves as a draft.
       - name: Create release
         env:
@@ -157,7 +167,7 @@ jobs:
             gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
           else
             PRERELEASE=$([[ "$GITHUB_REF_NAME" == *[-_]* ]] && echo --prerelease || true)
-            gh release create "$GITHUB_REF_NAME" PingMyNetwork-* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes $PRERELEASE
+            gh release create "$GITHUB_REF_NAME" PingMyNetwork-* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" $NOTES $PRERELEASE
           fi
 
   # Publishes docs/ to GitHub Pages. Needs Pages source set to GitHub Actions and tags allowed on the github-pages environment.
