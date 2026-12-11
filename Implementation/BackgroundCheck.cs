@@ -69,7 +69,7 @@ namespace PingMyNetwork.Implementation
         /// <summary>
         /// Longest a background scan may take.
         /// </summary>
-        private static readonly TimeSpan TIME_LIMIT = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan TIME_LIMIT = TimeSpan.FromMinutes(3);
 
         #endregion
 
@@ -118,12 +118,6 @@ namespace PingMyNetwork.Implementation
         private static async Task CheckAsync()
         {
             IServiceProvider? services = IPlatformApplication.Current?.Services;
-
-            // Workaround: the Wi-Fi library gets no context without an activity; remove once WifiManager.Maui PR #144 ships.
-            if (Platform.CurrentActivity is null)
-            {
-                MauiWifiManager.WifiNetworkService.Init(Platform.AppContext);
-            }
 
             // Resolving DeviceAlerts subscribes it to new-device reports.
             if ((services?.GetService(typeof(NetworkMonitor)) is not NetworkMonitor monitor)

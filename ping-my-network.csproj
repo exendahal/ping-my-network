@@ -70,7 +70,7 @@
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 		<PackageReference Include="SimpleToolkit.SimpleShell" Version="6.0.1" />
 
-		<PackageReference Include="WifiManager.Maui" Version="10.3.2" />
+		<PackageReference Include="WifiManager.Maui" Version="10.3.3" />
 		<PackageReference Include="WifiManager.MacVendors" Version="1.0.0" />
 	</ItemGroup>
 
