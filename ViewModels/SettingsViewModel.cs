@@ -87,8 +87,8 @@ namespace PingMyNetwork.ViewModels
         /// <summary>
         /// When alerts are checked on this platform.
         /// </summary>
-        public string AlertsFooter { get; } = OperatingSystem.IsAndroid()
-            ? AppResources.SettingsAlertsFooterAndroid
+        public string AlertsFooter { get; } = OperatingSystem.IsAndroid() ? AppResources.SettingsAlertsFooterAndroid
+            : OperatingSystem.IsWindows() ? AppResources.SettingsAlertsFooterWindows
             : AppResources.SettingsAlertsFooterApple;
 
         /// <summary>

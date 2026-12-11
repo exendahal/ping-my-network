@@ -5,9 +5,6 @@ namespace PingMyNetwork.Implementation
     /// <summary>
     /// Posts local notifications using each platform's API.
     /// </summary>
-    /// <remarks>
-    /// Android, iOS and Mac only; unpackaged Windows apps have no notification identity.
-    /// </remarks>
     public static class Notifier
     {
         #region Variables
@@ -17,6 +14,10 @@ namespace PingMyNetwork.Implementation
         /// </summary>
         private const string CHANNEL_ID = "new-devices";
 
+#if WINDOWS
+        private static bool _IsRegistered;
+#endif
+
         #endregion
 
         #region Properties
@@ -25,7 +26,7 @@ namespace PingMyNetwork.Implementation
         /// Whether this platform can show the app's notifications.
         /// </summary>
         public static bool IsSupported =>
-            OperatingSystem.IsAndroid() || OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst();
+            OperatingSystem.IsAndroid() || OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst() || OperatingSystem.IsWindows();
 
         #endregion
 
@@ -45,6 +46,10 @@ namespace PingMyNetwork.Implementation
 
             return settings.AuthorizationStatus is UserNotifications.UNAuthorizationStatus.Authorized
                 or UserNotifications.UNAuthorizationStatus.Provisional;
+#elif WINDOWS
+            await Task.CompletedTask;
+            return Register() && (Microsoft.Windows.AppNotifications.AppNotificationManager.Default.Setting
+                == Microsoft.Windows.AppNotifications.AppNotificationSetting.Enabled);
 #else
             await Task.CompletedTask;
             return false;
@@ -79,6 +84,15 @@ namespace PingMyNetwork.Implementation
                 UserNotifications.UNAuthorizationOptions.Alert | UserNotifications.UNAuthorizationOptions.Sound);
 
             return granted;
+#elif WINDOWS
+            // Windows never prompts; notifications are on unless turned off in Settings.
+            if (await IsAllowedAsync())
+            {
+                return true;
+            }
+
+            await Launcher.Default.OpenAsync("ms-settings:notifications");
+            return false;
 #else
             await Task.CompletedTask;
             return false;
@@ -140,8 +154,76 @@ namespace PingMyNetwork.Implementation
             center.AddNotificationRequest(
                 UserNotifications.UNNotificationRequest.FromIdentifier(id.ToString(), content, null),
                 null);
+#elif WINDOWS
+            if (!Register())
+            {
+                return;
+            }
+
+            Microsoft.Windows.AppNotifications.AppNotification notification = new Microsoft.Windows.AppNotifications.Builder.AppNotificationBuilder()
+                .AddText(title)
+                .AddText(body)
+                .BuildNotification();
+
+            notification.Tag = id.ToString();
+            Microsoft.Windows.AppNotifications.AppNotificationManager.Default.Show(notification);
 #endif
         }
+
+#if WINDOWS
+        /// <summary>
+        /// Registers the app with Windows notifications once, bringing the window forward when one is clicked.
+        /// </summary>
+        /// <returns>False when this Windows can't show app notifications.</returns>
+        private static bool Register()
+        {
+            if (_IsRegistered)
+            {
+                return true;
+            }
+
+            if (!Microsoft.Windows.AppNotifications.AppNotificationManager.IsSupported())
+            {
+                return false;
+            }
+
+            Microsoft.Windows.AppNotifications.AppNotificationManager manager = Microsoft.Windows.AppNotifications.AppNotificationManager.Default;
+
+            manager.NotificationInvoked += (_, _) => MainThread.BeginInvokeOnMainThread(BringToFront);
+
+            // Packaged builds take the name and icon from the package; unpackaged ones would show the exe name.
+            if (AppInfo.Current.PackagingModel == AppPackagingModel.Packaged)
+            {
+                manager.Register();
+            }
+            else
+            {
+                manager.Register(AppInfo.Current.Name, new Uri(Path.Combine(AppContext.BaseDirectory, "appiconLogo.targetsize-48.png")));
+            }
+
+            _IsRegistered = true;
+
+            return true;
+        }
+
+        /// <summary>
+        /// Restores and focuses the main window.
+        /// </summary>
+        private static void BringToFront()
+        {
+            if (Application.Current?.Windows.FirstOrDefault()?.Handler?.PlatformView is not Microsoft.UI.Xaml.Window window)
+            {
+                return;
+            }
+
+            if (window.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter { State: Microsoft.UI.Windowing.OverlappedPresenterState.Minimized } presenter)
+            {
+                presenter.Restore();
+            }
+
+            window.Activate();
+        }
+#endif
 
         #endregion
 

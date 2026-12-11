@@ -2686,6 +2686,15 @@ namespace PingMyNetwork.Resources.Strings {
                 return ResourceManager.GetString("SettingsAlertsFooterApple", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Only on networks you mark as yours. Checks every 2 minutes while the app is open, even when minimised. Closing the window stops the checks..
+        /// </summary>
+        public static string SettingsAlertsFooterWindows {
+            get {
+                return ResourceManager.GetString("SettingsAlertsFooterWindows", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to New device alerts.

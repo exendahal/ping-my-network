@@ -103,7 +103,12 @@ namespace PingMyNetwork
             window.Stopped += (_, _) =>
             {
                 _Monitor.Stop();
-                _Alerts.Stop();
+
+                // Windows raises Stopped on minimize; keep checking there so alerts still arrive.
+                if (!OperatingSystem.IsWindows())
+                {
+                    _Alerts.Stop();
+                }
             };
             window.Resumed += (_, _) =>
             {
