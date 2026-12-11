@@ -36,6 +36,11 @@ namespace PingMyNetwork.Helper.Utilities
         /// Tool pages, pushed on top of Tools.
         /// </summary>
         public const string TOOL_PING = "ping";
+
+        /// <summary>
+        /// Ping, started on arrival.
+        /// </summary>
+        public const string TOOL_PING_START = TOOL_PING + "?start=true";
         public const string TOOL_TRACEROUTE = "traceroute";
         public const string TOOL_DNS = "dns";
         public const string TOOL_PORTS = "ports";

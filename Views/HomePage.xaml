@@ -309,7 +309,7 @@
                         SemanticProperties.Description="{x:Static res:AppResources.QuickPingRouter}"
                         Style="{StaticResource ActionTile}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding OpenToolCommand}" CommandParameter="{x:Static util:Routes.TOOL_PING}" />
+                            <TapGestureRecognizer Command="{Binding OpenToolCommand}" CommandParameter="{x:Static util:Routes.TOOL_PING_START}" />
                         </Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="6">
                             <Label

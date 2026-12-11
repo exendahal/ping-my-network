@@ -15,7 +15,7 @@ namespace PingMyNetwork.ViewModels
     /// <summary>
     /// Pings a host once a second, a set number of times or until stopped, and keeps live statistics.
     /// </summary>
-    public sealed partial class PingViewModel : ToolViewModel
+    public sealed partial class PingViewModel : ToolViewModel, IQueryAttributable
     {
         #region Variables
 
@@ -130,6 +130,18 @@ namespace PingMyNetwork.ViewModels
         #endregion
 
         #region Methods
+
+        /// <summary>
+        /// Starts pinging when opened with start=true, as Home's "Ping router" does.
+        /// </summary>
+        /// <param name="query">The navigation query.</param>
+        public void ApplyQueryAttributes(IDictionary<string, object> query)
+        {
+            if (query.Remove("start") && !IsRunning)
+            {
+                RunCommand.Execute(null);
+            }
+        }
 
         /// <summary>
         /// Picks how many pings to send.
