@@ -8,7 +8,7 @@ A free network utility for Android, iOS, Windows and Mac. It answers the questio
 
 Get the Android APK, the iOS IPA and the Windows app from the [latest release](https://github.com/exendahal/ping-my-network/releases/latest).
 - **iOS:** the IPA is unsigned; see [Installing the iOS app](docs/install-ios.md).
-- **Windows:** install from the [Microsoft Store](https://apps.microsoft.com/detail/9NKCRFT2BR8H?hl=en-us&gl=US&ocid=pdpshare), or unzip the release and and run `ping-my-network.exe`. It isn't code-signed, so SmartScreen asks first: choose **More info → Run anyway**.
+- **Windows:** install from the [Microsoft Store](https://apps.microsoft.com/detail/9NKCRFT2BR8H?hl=en-us&gl=US&ocid=pdpshare), or unzip the release and run `ping-my-network.exe`. It isn't code-signed, so SmartScreen asks first: choose **More info → Run anyway**.
 
 ## Features
 
