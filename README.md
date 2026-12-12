@@ -1,12 +1,14 @@
 # Ping My Network
 
+[Get it from the Microsoft Store](https://apps.microsoft.com/detail/9NKCRFT2BR8H?hl=en-us&gl=US&ocid=pdpshare)
+
 A free network utility for Android, iOS, Windows and Mac. It answers the questions people ask about their network: *Who is on my Wi-Fi? Is my internet actually working? Why is it slow? Which channel should my router use?*
 
 ## Download
 
 Get the Android APK, the iOS IPA and the Windows app from the [latest release](https://github.com/exendahal/ping-my-network/releases/latest).
 - **iOS:** the IPA is unsigned; see [Installing the iOS app](docs/install-ios.md).
-- **Windows:** unzip and run `ping-my-network.exe`. It isn't code-signed, so SmartScreen asks first: choose **More info → Run anyway**.
+- **Windows:** install from the [Microsoft Store](https://apps.microsoft.com/detail/9NKCRFT2BR8H?hl=en-us&gl=US&ocid=pdpshare), or unzip the release and run `ping-my-network.exe`. It isn't code-signed, so SmartScreen asks first: choose **More info → Run anyway**.
 
 ## Features
 
