@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.2
+
+### Windows
+- New device alerts now show as Windows notifications, and keep working while the app is minimized. Clicking one brings the app back.
+- Tab stops once on each list row, and the search box comes before the device list.
+
+### Devices
+- Scans cover the whole network on subnets larger than /24 (up to /22), so devices outside your own /24 are found.
+- Devices are listed in full address order across subnets.
+- Mark all as known asks for a second tap first.
+- Background checks get more time to finish on large networks.
+
+### Home and Wi-Fi
+- Ping router starts pinging straight away.
+- All networks shows the same security name as the network details.
+
+### Android
+- The status bar is dimmed behind confirmation dialogs.
+
 ## 1.0.1
 
 ### Windows
